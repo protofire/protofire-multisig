@@ -35,4 +35,14 @@ export const SUNSET_BANNERS = [
       'Withdraw to Ethereum [guide](https://x.com/blast/status/2110154434860679595)',
     deadline: '2026-10-26',
   },
+  {
+    id: 'edu-chain',
+    chainIds: ['41923', '656476'],
+    title: 'EDU Chain Support Sunsetting',
+    description:
+      'EDU Chain is being sunset on {date}. This Safe interface will be discontinued on that date. ' +
+      'Please withdraw or move your funds before then. ' +
+      '[Read more →](https://x.com/educhain_xyz/status/2105975593955144150)',
+    deadline: '2026-12-23',
+  },
 ] satisfies SunsetBannerConfig[]
