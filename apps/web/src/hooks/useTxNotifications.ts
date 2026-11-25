@@ -2,7 +2,8 @@ import { TransactionStatus } from '@safe-global/store/gateway/types'
 import { useEffect, useMemo, useRef } from 'react'
 import { formatError } from '@safe-global/utils/utils/formatters'
 import { selectNotifications, showNotification } from '@/store/notificationsSlice'
-import { useAppDispatch, useAppSelector } from '@/store'
+import { useStore } from 'react-redux'
+import { useAppDispatch, useAppSelector, type RootState } from '@/store'
 import { TxEvent, txSubscribe } from '@/services/tx/txEvents'
 import { useCurrentChain } from './useChains'
 import useTxQueue from './useTxQueue'
@@ -17,6 +18,31 @@ import { useLazyTransactionsGetTransactionByIdV1Query } from '@safe-global/store
 import { getExplorerLink } from '@safe-global/utils/utils/gateway'
 import { getGuardErrorInfo } from '@/utils/transaction-errors'
 import { isTronChain, toTronBase58Sync } from '@/utils/tron'
+import { isPrivateTxId } from '@/utils/privateTxId'
+import { getSafeTxHashFromTxId } from '@/utils/transactions'
+import { selectPrivateTx } from '@/features/private-queue/store'
+import type { Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
+import { AppRoutes } from '@/config/routes'
+
+const getPrivateTxLink = (state: RootState, txId: string, chain: Chain, safeAddress: string) => {
+  const safeTxHash = getSafeTxHashFromTxId(txId)
+  const localId = safeTxHash && selectPrivateTx(state, chain.chainId, safeAddress, safeTxHash)?.localId
+  if (!localId) return undefined
+
+  return {
+    href: {
+      pathname: AppRoutes.transactions.private,
+      query: { safe: `${chain.shortName}:${safeAddress}`, id: localId },
+    },
+    title: 'View transaction',
+  }
+}
+
+const getNotificationLink = (state: RootState, chain: Chain, safeAddress: string, txId?: string, txHash?: string) => {
+  if (txId && isPrivateTxId(txId)) return getPrivateTxLink(state, txId, chain, safeAddress)
+  if (txId) return getTxLink(txId, chain, safeAddress)
+  return txHash ? getExplorerLink(txHash, chain.blockExplorerUriTemplate) : undefined
+}
 
 const TxNotifications = {
   [TxEvent.SIGN_FAILED]: 'Failed to sign. Please try again.',
@@ -46,6 +72,7 @@ const successEvents = [TxEvent.PROPOSED, TxEvent.SIGNATURE_PROPOSED, TxEvent.ONC
 
 const useTxNotifications = (): void => {
   const dispatch = useAppDispatch()
+  const store = useStore<RootState>()
   const chain = useCurrentChain()
   const safeAddress = useSafeAddress()
   const [trigger] = useLazyTransactionsGetTransactionByIdV1Query()
@@ -80,7 +107,7 @@ const useTxNotifications = (): void => {
 
         let humanDescription = 'Transaction'
         const id = txId || txHash
-        if (id) {
+        if (id && !isPrivateTxId(txId)) {
           try {
             const { data: txDetails } = await trigger({ chainId: chain.chainId, id })
             humanDescription = txDetails?.txInfo.humanDescription || humanDescription
@@ -101,11 +128,7 @@ const useTxNotifications = (): void => {
             detailedMessage: isError ? detail.error.message : undefined,
             groupKey,
             variant: isError ? Variant.ERROR : isSuccess ? Variant.SUCCESS : Variant.INFO,
-            link: txId
-              ? getTxLink(txId, chain, safeAddress)
-              : txHash
-                ? getExplorerLink(txHash, chain.blockExplorerUriTemplate)
-                : undefined,
+            link: getNotificationLink(store.getState(), chain, safeAddress, txId, txHash),
           }),
         )
       }),
@@ -114,7 +137,7 @@ const useTxNotifications = (): void => {
     return () => {
       unsubFns.forEach((unsub) => unsub())
     }
-  }, [dispatch, safeAddress, chain, trigger])
+  }, [dispatch, store, safeAddress, chain, trigger])
 
   /**
    * If there's at least one transaction awaiting confirmations, show a notification for it

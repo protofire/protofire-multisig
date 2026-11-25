@@ -17,6 +17,7 @@ import { useNestedThreatAnalysis } from './useNestedThreatAnalysis'
 export function useThreatAnalysis(
   overrideSafeTx?: SafeTransaction,
   hypernativeAuthToken?: string,
+  skip = false,
 ): AsyncResult<ThreatAnalysisResults> {
   const {
     safe: { chainId, version },
@@ -32,7 +33,7 @@ export function useThreatAnalysis(
   const useHypernativeAnalysis = isHypernativeFeatureEnabled && isHypernativeEligible
 
   const chain = useCurrentChain()
-  const txToAnalyze = overrideSafeTx || safeTx || safeMessage
+  const txToAnalyze = skip ? undefined : overrideSafeTx || safeTx || safeMessage
 
   const safeTxToCheck = (txToAnalyze && 'data' in txToAnalyze ? txToAnalyze : undefined) as SafeTransaction | undefined
   const { isNested, isNestedLoading } = useNestedTransaction(safeTxToCheck, chain)
@@ -66,7 +67,7 @@ export function useThreatAnalysis(
     [useHypernativeAnalysis, hypernativeThreatAnalysis, blockaidThreatAnalysis],
   )
 
-  const nestedThreatAnalysis = useNestedThreatAnalysis(safeTxToCheck, hypernativeAuthToken)
+  const nestedThreatAnalysis = useNestedThreatAnalysis(safeTxToCheck, hypernativeAuthToken, skip)
 
   const combinedThreatAnalysis = useMemo((): AsyncResult<ThreatAnalysisResults> => {
     const [mainResult, mainError, mainLoading] = threatAnalysis

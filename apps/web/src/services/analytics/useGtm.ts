@@ -26,6 +26,7 @@ import useSafeAddress from '@/hooks/useSafeAddress'
 import useWallet from '@/hooks/wallets/useWallet'
 import { OVERVIEW_EVENTS } from './events'
 import { useIsSpaceRoute } from '@/hooks/useIsSpaceRoute'
+import { stripUrlFragment } from '@/utils/url'
 
 const useGtm = () => {
   const chainId = useChainId()
@@ -81,7 +82,7 @@ const useGtm = () => {
     // Don't track 404 because it's not a real page, it immediately does a client-side redirect
     if (router.pathname === AppRoutes['404'] || isSpaceRoute) return
 
-    gtmTrackPageview(router.pathname, router.asPath)
+    gtmTrackPageview(router.pathname, stripUrlFragment(router.asPath))
   }, [router.asPath, router.pathname, isSpaceRoute])
 
   useEffect(() => {

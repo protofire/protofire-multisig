@@ -23,6 +23,7 @@ import {
   GATEWAY_URL_STAGING,
   IS_PRODUCTION,
 } from '@/config/constants'
+import { stripUrlFragment } from '@/utils/url'
 
 type DatadogSite =
   | 'datadoghq.com'
@@ -31,6 +32,25 @@ type DatadogSite =
   | 'us5.datadoghq.com'
   | 'ddog-gov.com'
   | 'ap1.datadoghq.com'
+
+const URL_KEY_RE = /(^|_)(url|referrer|href)$/i
+const MAX_SCRUB_DEPTH = 8
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+
+/** Strips URL fragments (which may carry a private transaction link) from every url-like field, at any depth */
+const scrubUrls = (node: unknown, depth = 0): void => {
+  if (!isObject(node) || depth > MAX_SCRUB_DEPTH) return
+  Object.entries(node).forEach(([key, value]) => {
+    if (typeof value === 'string' && URL_KEY_RE.test(key)) node[key] = stripUrlFragment(value)
+    else scrubUrls(value, depth + 1)
+  })
+}
+
+const scrubDatadogEvent = (event: object): boolean => {
+  scrubUrls(event)
+  return true
+}
 
 const shouldEnableDatadog = IS_PRODUCTION || DATADOG_FORCE_ENABLE
 const isDatadogLogsEnabled = shouldEnableDatadog && Boolean(DATADOG_CLIENT_TOKEN)
@@ -77,6 +97,7 @@ export class DatadogProvider implements IObservabilityProvider {
         site: DATADOG_RUM_SITE as DatadogSite,
         forwardErrorsToLogs: true,
         sessionSampleRate: DATADOG_LOGS_SAMPLE_RATE,
+        beforeSend: scrubDatadogEvent,
       })
       this.isLogsInitialized = true
     } catch (error) {
@@ -107,6 +128,9 @@ export class DatadogProvider implements IObservabilityProvider {
         trackResources: DATADOG_RUM_TRACK_RESOURCES,
         trackLongTasks: DATADOG_RUM_TRACK_LONG_TASKS,
         defaultPrivacyLevel: DATADOG_RUM_DEFAULT_PRIVACY_LEVEL,
+        beforeSend: scrubDatadogEvent,
+        // The private queue egress guard cannot inspect compressed bodies; Session Replay segments are always compressed
+        compressIntakeRequests: false,
         ...(DATADOG_RUM_TRACING_ENABLED && {
           traceSampleRate: DATADOG_RUM_TRACE_SAMPLE_RATE,
           allowedTracingUrls: [

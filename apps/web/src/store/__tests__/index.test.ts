@@ -1,4 +1,5 @@
-import { _hydrationReducer } from '@/store'
+import { _hydrationReducer, type RootState } from '@/store'
+import { selectLinksModeSafeKeys } from '@/features/private-queue/store'
 
 describe('store', () => {
   describe('hydrationReducer', () => {
@@ -129,5 +130,34 @@ describe('store', () => {
       // @ts-expect-error demo state
       expect(mergedState === persistedState).toBeFalsy()
     })
+  })
+})
+
+describe('hydrationReducer private queue state', () => {
+  it('sanitizes a corrupted persisted private queue state', () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const initialState = _hydrationReducer(undefined, { type: '@@INIT' })
+
+    const state = _hydrationReducer(initialState, {
+      type: '@@HYDRATE',
+      payload: { privateQueue: { modes: null, txs: null } } as unknown as Partial<RootState>,
+    })
+
+    expect(state.privateQueue).toEqual({ modes: {}, txs: {} })
+    expect(selectLinksModeSafeKeys(state)).toEqual([])
+    jest.restoreAllMocks()
+  })
+
+  it('sanitizes a persisted private queue slice that is null', () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const initialState = _hydrationReducer(undefined, { type: '@@INIT' })
+
+    const state = _hydrationReducer(initialState, {
+      type: '@@HYDRATE',
+      payload: { privateQueue: null } as unknown as Partial<RootState>,
+    })
+
+    expect(state.privateQueue).toEqual({ modes: {}, txs: {} })
+    jest.restoreAllMocks()
   })
 })

@@ -6,10 +6,11 @@ import SafeTxProvider, { SafeTxContext } from '../SafeTxProvider'
 import { NO_FEE_FIELDS } from '@/services/tx/gasTokenFee'
 
 const createTx = jest.fn()
+const mockUseSafeTxGas = jest.fn((safeTx?: SafeTransaction) => (safeTx ? '99999' : undefined))
 jest.mock('@/services/tx/tx-sender', () => ({ createTx: (...args: unknown[]) => createTx(...args) }))
 jest.mock('@/components/tx/shared/hooks', () => ({
   useRecommendedNonce: () => 2,
-  useSafeTxGas: () => '99999',
+  useSafeTxGas: (safeTx?: SafeTransaction) => mockUseSafeTxGas(safeTx),
 }))
 
 const makeTx = (data: Partial<SafeTransaction['data']> = {}): SafeTransaction =>
@@ -45,9 +46,9 @@ const Probe = ({ initial }: { initial: SafeTransaction }) => {
   )
 }
 const readTx = () => JSON.parse(screen.getByTestId('tx').textContent || '{}')
-const renderWith = (initial: SafeTransaction) =>
+const renderWith = (initial: SafeTransaction, isPrivate?: boolean) =>
   render(
-    <SafeTxProvider>
+    <SafeTxProvider isPrivate={isPrivate}>
       <Probe initial={initial} />
     </SafeTxProvider>,
   )
@@ -55,6 +56,7 @@ const renderWith = (initial: SafeTransaction) =>
 describe('SafeTxProvider', () => {
   beforeEach(() => {
     createTx.mockReset()
+    mockUseSafeTxGas.mockClear()
     createTx.mockImplementation((data, nonce) => Promise.resolve(makeTx({ ...data, nonce })))
   })
 
@@ -94,6 +96,16 @@ describe('SafeTxProvider', () => {
     renderWith(makeTx())
     await waitFor(() => expect(readTx().safeTxGas).toBe('99999'))
     expect(readTx().gasPrice).toBe('0')
+  })
+
+  it('does not estimate safeTxGas for a private transaction', async () => {
+    renderWith(makeTx(), true)
+    await waitFor(() => expect(readTx().to).toBe('0x1111111111111111111111111111111111111111'))
+    await act(async () => {})
+
+    expect(mockUseSafeTxGas).toHaveBeenCalled()
+    expect(mockUseSafeTxGas.mock.calls.every(([safeTx]) => safeTx === undefined)).toBe(true)
+    expect(readTx().safeTxGas).toBe('0')
   })
 
   it('does not change a transaction after the first signature', async () => {

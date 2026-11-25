@@ -33,6 +33,7 @@ export const TxFlowContent = ({ children }: { children?: ReactNode[] | ReactNode
       isMessage,
     },
     isBatch,
+    isPrivateFlow,
     step,
     progress,
     onPrev,
@@ -122,9 +123,11 @@ export const TxFlowContent = ({ children }: { children?: ReactNode[] | ReactNode
                   <Slot name={SlotName.Sidebar} />
                 </Box>
 
-                <Box className={css.sticky}>
-                  <SafeShieldWidget />
-                </Box>
+                {!isPrivateFlow && (
+                  <Box className={css.sticky}>
+                    <SafeShieldWidget />
+                  </Box>
+                )}
               </Grid>
             )}
           </Grid>

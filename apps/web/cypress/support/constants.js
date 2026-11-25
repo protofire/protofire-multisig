@@ -319,4 +319,5 @@ export const localStorageKeys = {
   SAFE_v2__batch: 'SAFE_v2__batch',
   SAFE_v2__visitedSafes: 'SAFE_v2__visitedSafes',
   SAFE_v2__auth: 'SAFE_v2__auth',
+  SAFE_v2__privateQueue: 'SAFE_v2__privateQueue',
 }

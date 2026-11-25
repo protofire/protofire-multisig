@@ -6,12 +6,14 @@ import type { DocumentContext } from 'next/document'
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 import createEmotionServer from '@emotion/server/create-instance'
 import createEmotionCache from '@/utils/createEmotionCache'
+import { PRIVATE_LINK_CAPTURE_SCRIPT } from '@/config/privateLinkCapture'
 
 export default class WebCoreDocument extends Document {
   render() {
     return (
       <Html lang="en">
         <Head>
+          <script dangerouslySetInnerHTML={{ __html: PRIVATE_LINK_CAPTURE_SCRIPT }} />
           <meta name="emotion-insertion-point" content="" />
           {(this.props as any).emotionStyleTags}
         </Head>

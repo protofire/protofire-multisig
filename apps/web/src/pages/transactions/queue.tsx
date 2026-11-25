@@ -9,6 +9,7 @@ import { Box, Skeleton } from '@mui/material'
 import { BatchExecuteHoverProvider } from '@/components/transactions/BatchExecuteButton/BatchExecuteHoverProvider'
 import { usePendingTxsQueue, useShowUnsignedQueue } from '@/hooks/usePendingTxs'
 import { RecoveryFeature } from '@/features/recovery'
+import { PrivateQueueFeature, usePrivateQueueMode } from '@/features/private-queue'
 import { useLoadFeature } from '@/features/__core__'
 import { BRAND_NAME } from '@/config/constants'
 import {
@@ -23,6 +24,8 @@ import {
 
 const Queue: NextPage = () => {
   const { RecoveryList } = useLoadFeature(RecoveryFeature)
+  const { PrivateQueueSection } = useLoadFeature(PrivateQueueFeature)
+  const isPrivateQueueOn = usePrivateQueueMode() === 'links'
   const showPending = useShowUnsignedQueue()
   const hn = useLoadFeature(HypernativeFeature)
   const { showBanner: showHnBanner, loading: hnLoading } = useBannerVisibility(BannerType.Promo)
@@ -44,7 +47,7 @@ const Queue: NextPage = () => {
       <BatchExecuteHoverProvider>
         <TxHeader>
           {showHnLoginCard && <hn.HnLoginCard />}
-          <BatchExecuteButton />
+          <BatchExecuteButton hideWhenDisabled={isPrivateQueueOn} />
         </TxHeader>
 
         <main>
@@ -61,6 +64,8 @@ const Queue: NextPage = () => {
             )}
 
             <RecoveryList />
+
+            {isPrivateQueueOn && <PrivateQueueSection />}
 
             {/* Pending unsigned transactions */}
             {showPending && (

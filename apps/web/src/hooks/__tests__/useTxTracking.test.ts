@@ -109,4 +109,22 @@ describe('useTxTracking', () => {
     })
     expect(trackEvent).toBeCalledWith({ ...WALLET_EVENTS.ONCHAIN_INTERACTION, label: 'google.com' })
   })
+
+  it('should not request the gateway for private transactions', async () => {
+    const requestSpy = jest.fn()
+    server.use(
+      http.all('*', ({ request }) => {
+        requestSpy(request.url)
+      }),
+    )
+    renderHook(() => useTxTracking())
+
+    const privateTxId = `private_${faker.finance.ethereumAddress()}_0x${'a'.repeat(64)}`
+    txDispatch(TxEvent.SIGNED, { txId: privateTxId })
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+
+    const requestedUrls = requestSpy.mock.calls.map(([url]) => String(url))
+    expect(requestedUrls.filter((url) => /\/chains\/[^/]+\/transactions\//.test(url))).toEqual([])
+    expect(trackEvent).toHaveBeenCalledWith({ ...WALLET_EVENTS.OFFCHAIN_SIGNATURE, label: '' })
+  })
 })

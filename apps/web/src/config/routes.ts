@@ -40,6 +40,9 @@ export const AppRoutes = {
     create: '/new-safe/create',
     advancedCreate: '/new-safe/advanced-create',
   },
+  privateQueue: {
+    import: '/private-queue/import',
+  },
   settings: {
     setup: '/settings/setup',
     security: '/settings/security',
@@ -67,6 +70,7 @@ export const AppRoutes = {
   transactions: {
     tx: '/transactions/tx',
     queue: '/transactions/queue',
+    private: '/transactions/private',
     msg: '/transactions/msg',
     messages: '/transactions/messages',
     index: '/transactions',

@@ -122,6 +122,24 @@ describe('useThreatAnalysis - Nested Transaction Detection', () => {
     mockUseNestedThreatAnalysis.mockReturnValue([undefined, undefined, false])
   })
 
+  it('should not analyze the context transaction when skipped', () => {
+    const safeTxContext = jest.requireMock('@/components/tx-flow/SafeTxProvider').SafeTxContext._currentValue
+    const contextTx = buildSafeTransaction('0x1234')
+    safeTxContext.safeTx = contextTx
+    mockUseNestedTransaction.mockReturnValue({ isNested: false, isNestedLoading: false })
+    mockUseThreatAnalysisUtils.mockReturnValue([undefined, undefined, false])
+
+    try {
+      renderHook(() => useThreatAnalysis(undefined, undefined, true))
+
+      expect(mockUseThreatAnalysisUtils).toHaveBeenCalledWith(expect.objectContaining({ data: undefined }))
+      expect(mockUseNestedTransaction).toHaveBeenCalledWith(undefined, expect.anything())
+      expect(mockUseNestedThreatAnalysis).toHaveBeenCalledWith(undefined, undefined, true)
+    } finally {
+      safeTxContext.safeTx = undefined
+    }
+  })
+
   it('should return loading state while nested transaction data is being fetched', async () => {
     const approveHashTx = buildSafeTransaction(encodeApproveHash(APPROVE_HASH))
 
@@ -330,7 +348,7 @@ describe('useThreatAnalysis - Nested Transaction Detection', () => {
     renderHook(() => useThreatAnalysis(approveHashTx))
 
     await waitFor(() => {
-      expect(mockUseNestedThreatAnalysis).toHaveBeenCalledWith(approveHashTx, undefined)
+      expect(mockUseNestedThreatAnalysis).toHaveBeenCalledWith(approveHashTx, undefined, false)
     })
   })
 })
@@ -499,7 +517,7 @@ describe('useThreatAnalysis - Hypernative Guard', () => {
     renderHook(() => useThreatAnalysis(approveHashTx, authToken))
 
     await waitFor(() => {
-      expect(mockUseNestedThreatAnalysis).toHaveBeenCalledWith(approveHashTx, authToken)
+      expect(mockUseNestedThreatAnalysis).toHaveBeenCalledWith(approveHashTx, authToken, false)
     })
   })
 

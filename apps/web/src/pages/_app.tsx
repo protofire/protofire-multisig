@@ -90,6 +90,7 @@ import { AddressBookSourceProvider } from '@/components/common/AddressBookSource
 import { useSafeLabsTerms } from '@/hooks/useSafeLabsTerms'
 import { HnQueueAssessmentProvider } from '@/features/hypernative'
 import ObservabilityErrorBoundary from '@/components/common/ObservabilityErrorBoundary'
+import { usePrivateQueueEgressGuard } from '@/features/private-queue'
 
 // Initialize observability before React rendering starts
 // This ensures we capture early page metrics (FCP, LCP, TTI) and errors during hydration
@@ -102,6 +103,7 @@ setStoreInstance(reduxStore)
 
 const InitApp = (): null => {
   useHydrateStore(reduxStore)
+  usePrivateQueueEgressGuard()
   useInitStaticChains()
   useAdjustUrl()
   useGtm()

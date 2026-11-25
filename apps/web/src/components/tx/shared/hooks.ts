@@ -29,6 +29,7 @@ import { getSafeTxGas, getNonces } from '@/services/tx/tx-sender/recommendedNonc
 import useAsync from '@safe-global/utils/hooks/useAsync'
 import { useUpdateBatch } from '@/hooks/useDraftBatch'
 import { useCurrentChain } from '@/hooks/useChains'
+import { usePrivateRecommendedNonce } from '@/features/private-queue'
 
 type TxActions = {
   addToBatch: (safeTx?: SafeTransaction, origin?: string) => Promise<string>
@@ -206,6 +207,8 @@ export const useIsExecutionLoop = (): boolean => {
 
 export const useRecommendedNonce = (): number | undefined => {
   const { safeAddress, safe } = useSafeInfo()
+  const privateNonce = usePrivateRecommendedNonce()
+  const isPrivate = privateNonce !== undefined
 
   const [recommendedNonce] = useAsync(
     async () => {
@@ -221,7 +224,9 @@ export const useRecommendedNonce = (): number | undefined => {
     false, // keep old recommended nonce while refreshing to avoid skeleton
   )
 
-  return recommendedNonce
+  if (!isPrivate) return recommendedNonce
+  // A private Safe can still have public queued transactions: skip their nonces too
+  return recommendedNonce === undefined ? privateNonce : Math.max(privateNonce, recommendedNonce)
 }
 
 export const useSafeTxGas = (safeTx: SafeTransaction | undefined): string | undefined => {

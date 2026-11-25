@@ -7,11 +7,26 @@ import type {
 import type { SafeApp as SafeAppData } from '@safe-global/store/gateway/AUTO_GENERATED/safe-apps'
 import type { TransactionInfo } from '@safe-global/store/gateway/types'
 import { isMultiSendTxInfo } from '../transaction-guards'
-import { getQueuedTransactionCount, getTxOrigin } from '../transactions'
+import { getQueuedTransactionCount, getSafeTxHashFromTxId, getTxOrigin } from '../transactions'
 
 jest.mock('@/services/tx/tx-sender/sdk')
 
 describe('transactions', () => {
+  describe('getSafeTxHashFromTxId', () => {
+    it('returns the safeTxHash of a multisig txId', () => {
+      const hash = `0x${'a'.repeat(64)}`
+      expect(getSafeTxHashFromTxId(`multisig_0x${'b'.repeat(40)}_${hash}`)).toBe(hash)
+    })
+
+    it('returns the last segment of a private txId', () => {
+      expect(getSafeTxHashFromTxId('private_0xSafe_0xHash')).toBe('0xHash')
+    })
+
+    it('returns undefined for other txIds', () => {
+      expect(getSafeTxHashFromTxId('module_0x123')).toBeUndefined()
+    })
+  })
+
   describe('getQueuedTransactionCount', () => {
     it('should return 0 if no txPage is provided', () => {
       expect(getQueuedTransactionCount()).toBe('0')

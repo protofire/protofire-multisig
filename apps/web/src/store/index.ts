@@ -74,6 +74,7 @@ const rootReducer = combineReducers({
   [slices.hnStateSlice.name]: slices.hnStateSlice.reducer,
   [slices.hnQueueAssessmentsSlice.name]: slices.hnQueueAssessmentsSlice.reducer,
   [slices.calendlySlice.name]: slices.calendlySlice.reducer,
+  [slices.privateQueueSlice.name]: slices.privateQueueSlice.reducer,
   [ofacApi.reducerPath]: ofacApi.reducer,
   [safePassApi.reducerPath]: safePassApi.reducer,
   [hypernativeApi.reducerPath]: hypernativeApi.reducer,
@@ -101,6 +102,7 @@ const persistedSlices: (keyof Partial<RootState>)[] = [
   slices.orderByPreferenceSlice.name,
   slices.authSlice.name,
   slices.hnStateSlice.name,
+  slices.privateQueueSlice.name,
 ]
 
 export const getPersistedState = () => {
@@ -152,6 +154,12 @@ export const _hydrationReducer: typeof rootReducer = (state, action) => {
     // Migrate batchSlice txDetails to txData
     if (nextState[slices.batchSlice.name]) {
       nextState[slices.batchSlice.name] = migrateBatchTxs(nextState[slices.batchSlice.name])
+    }
+
+    if (slices.privateQueueSlice.name in nextState) {
+      nextState[slices.privateQueueSlice.name] = slices.sanitizePrivateQueueState(
+        nextState[slices.privateQueueSlice.name],
+      )
     }
 
     return nextState

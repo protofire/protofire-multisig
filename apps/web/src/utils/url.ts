@@ -64,3 +64,5 @@ export const safeEncodeURI = (url: string): string => {
     return encodeURI(url)
   }
 }
+
+export const stripUrlFragment = (url: string): string => url.split('#')[0]

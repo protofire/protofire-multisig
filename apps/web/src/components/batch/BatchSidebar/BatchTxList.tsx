@@ -13,6 +13,9 @@ import { createMultiSendCallOnlyTx, createTx } from '@/services/tx/tx-sender'
 import useAsync from '@safe-global/utils/hooks/useAsync'
 import { Operation } from '@safe-global/store/gateway/types'
 import { type SafeTransaction } from '@safe-global/types-kit'
+import { useMemo } from 'react'
+import { useLoadFeature } from '@/features/__core__'
+import { PrivateQueueFeature, usePrivateQueueMode } from '@/features/private-queue'
 
 const extractMultiSendActions = (txPreview: TransactionPreview | undefined): MultiSend[] => {
   if (!txPreview) {
@@ -54,7 +57,12 @@ const extractMultiSendActions = (txPreview: TransactionPreview | undefined): Mul
 }
 
 const BatchTxList = ({ txItems, onDelete }: { txItems: DraftBatchItem[]; onDelete?: (id: string) => void }) => {
+  const isPrivate = usePrivateQueueMode() === 'links'
+  const { decodeDraftBatchCalls } = useLoadFeature(PrivateQueueFeature)
+
   const [batchSafeTx] = useAsync(() => {
+    if (isPrivate) return
+
     const createSafeTx = async (): Promise<SafeTransaction> => {
       const isMultiSend = txItems.length > 1
       const tx = isMultiSend
@@ -64,11 +72,14 @@ const BatchTxList = ({ txItems, onDelete }: { txItems: DraftBatchItem[]; onDelet
     }
 
     return createSafeTx()
-  }, [txItems])
+  }, [txItems, isPrivate])
 
-  const [decodedBatch] = useTxPreview(batchSafeTx?.data)
+  const [decodedBatch] = useTxPreview(isPrivate ? undefined : batchSafeTx?.data)
 
-  const multiSendActions = extractMultiSendActions(decodedBatch)
+  const multiSendActions = useMemo(() => {
+    if (!isPrivate) return extractMultiSendActions(decodedBatch)
+    return decodeDraftBatchCalls ? decodeDraftBatchCalls(txItems.map((item) => item.txData)) : []
+  }, [isPrivate, decodedBatch, decodeDraftBatchCalls, txItems])
 
   return (
     <>

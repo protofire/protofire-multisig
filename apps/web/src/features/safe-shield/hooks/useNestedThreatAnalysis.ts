@@ -22,6 +22,7 @@ import type { ThreatAnalysisResults } from '@safe-global/utils/features/safe-shi
 export function useNestedThreatAnalysis(
   overrideSafeTx?: SafeTransaction,
   hypernativeAuthToken?: string,
+  skip = false,
 ): AsyncResult<ThreatAnalysisResults> {
   const {
     safe: { chainId, version },
@@ -37,7 +38,7 @@ export function useNestedThreatAnalysis(
   const useHypernativeAnalysis = isHypernativeFeatureEnabled && isHypernativeEligible
 
   const chain = useCurrentChain()
-  const txToAnalyze = overrideSafeTx || safeTx || safeMessage
+  const txToAnalyze = skip ? undefined : overrideSafeTx || safeTx || safeMessage
 
   const safeTxToCheck = (txToAnalyze && 'data' in txToAnalyze ? txToAnalyze : undefined) as SafeTransaction | undefined
   const { nestedSafeInfo, nestedSafeTx, isNested } = useNestedTransaction(safeTxToCheck, chain)

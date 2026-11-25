@@ -3,6 +3,7 @@ import { TxEvent, txSubscribe } from '@/services/tx/txEvents'
 import { useEffect } from 'react'
 import useChainId from './useChainId'
 import { useLazyTransactionsGetTransactionByIdV1Query } from '@safe-global/store/gateway/AUTO_GENERATED/transactions'
+import { isPrivateTxId } from '@/utils/privateTxId'
 
 const events = {
   [TxEvent.SIGNED]: WALLET_EVENTS.OFFCHAIN_SIGNATURE,
@@ -25,7 +26,7 @@ export const useTxTracking = (): void => {
 
         let origin = ''
 
-        if (id) {
+        if (id && !isPrivateTxId(txId)) {
           try {
             const { data: txDetails } = await trigger({ chainId, id })
             origin = txDetails?.safeAppInfo?.url || ''

@@ -12,6 +12,8 @@ import { SlotProvider } from './slots'
 import { useTrackTimeSpent } from '@/components/tx/shared/tracking'
 import LedgerHashComparison from '@/features/ledger'
 import { SafeShieldProvider } from '@/features/safe-shield/SafeShieldContext'
+import { useLoadFeature } from '@/features/__core__'
+import { PrivateQueueFeature, usePrivateQueueMode } from '@/features/private-queue'
 
 type SubmitCallbackProps = { txId?: string; isExecuted?: boolean }
 export type SubmitCallback = (args?: SubmitCallbackProps) => void
@@ -63,6 +65,8 @@ export const TxFlow = <T extends unknown>({
   )
 
   const trackTimeSpent = useTrackTimeSpent()
+  const isPrivateFlow = usePrivateQueueMode() === 'links' && !txId
+  const { PrivateTxReview } = useLoadFeature(PrivateQueueFeature)
 
   const handleFlowSubmit = useCallback<SubmitCallback>(
     (props) => {
@@ -73,9 +77,9 @@ export const TxFlow = <T extends unknown>({
   )
 
   return (
-    <SafeTxProvider>
+    <SafeTxProvider isPrivate={isPrivateFlow}>
       <TxInfoProvider>
-        <SafeShieldProvider>
+        <SafeShieldProvider isDisabled={isPrivateFlow}>
           <SlotProvider>
             <TxFlowProvider
               step={step}
@@ -91,30 +95,40 @@ export const TxFlow = <T extends unknown>({
               isRejection={isRejection}
               isBatch={isBatch}
               isBatchable={isBatchable}
+              isPrivateFlow={isPrivateFlow}
+              onFlowSubmit={handleFlowSubmit}
             >
               <TxFlowContent>
                 {...childrenArray}
 
                 <ReviewTransactionComponent onSubmit={() => nextStep()}>
-                  <BalanceChanges />
-                  <TxNote />
-                  <GasTokenFee />
-                  <SignerSelect />
-                  <RiskConfirmation />
+                  {!isPrivateFlow && (
+                    <>
+                      <BalanceChanges />
+                      <TxNote />
+                      <GasTokenFee />
+                      <SignerSelect />
+                      <RiskConfirmation />
+                    </>
+                  )}
                 </ReviewTransactionComponent>
 
-                <ConfirmTxReceipt onSubmit={handleFlowSubmit}>
-                  <Counterfactual />
-                  <ExecuteThroughRole />
+                {isPrivateFlow ? (
+                  <PrivateTxReview onSubmit={handleFlowSubmit} />
+                ) : (
+                  <ConfirmTxReceipt onSubmit={handleFlowSubmit}>
+                    <Counterfactual />
+                    <ExecuteThroughRole />
 
-                  <ComboSubmit>
-                    <Sign />
-                    <Execute />
-                    <Batching />
-                  </ComboSubmit>
+                    <ComboSubmit>
+                      <Sign />
+                      <Execute />
+                      <Batching />
+                    </ComboSubmit>
 
-                  <Propose />
-                </ConfirmTxReceipt>
+                    <Propose />
+                  </ConfirmTxReceipt>
+                )}
               </TxFlowContent>
               <LedgerHashComparison />
             </TxFlowProvider>

@@ -335,14 +335,14 @@ export const dispatchTxExecution = async (
 }
 
 export const dispatchBatchExecution = async (
-  txs: TransactionDetails[],
+  txs: Pick<TransactionDetails, 'txId'>[],
   multiSendContract: MultiSendCallOnlyContractImplementationType,
   multiSendTxData: `0x${string}`,
   provider: Eip1193Provider,
   chainId: string,
   signerAddress: string,
   safeAddress: string,
-  overrides: Omit<Overrides, 'nonce'> & { nonce: number },
+  overrides: Omit<Overrides, 'nonce'> & { nonce?: number },
   nonce: number,
 ) => {
   const groupKey = multiSendTxData

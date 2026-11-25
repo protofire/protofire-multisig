@@ -44,7 +44,13 @@ export const SafeTxContext = createContext<SafeTxContextParams>({
   isReadOnly: false,
 })
 
-const SafeTxProvider = ({ children }: { children: ReactNode }): ReactElement => {
+const SafeTxProvider = ({
+  children,
+  isPrivate = false,
+}: {
+  children: ReactNode
+  isPrivate?: boolean
+}): ReactElement => {
   const [safeTx, setSafeTx] = useState<SafeTransaction>()
   const [safeMessage, setSafeMessage] = useState<TypedData>()
   const [safeTxError, setSafeTxError] = useState<Error>()
@@ -58,7 +64,7 @@ const SafeTxProvider = ({ children }: { children: ReactNode }): ReactElement => 
 
   // Recommended nonce and safeTxGas
   const recommendedNonce = useRecommendedNonce()
-  const recommendedSafeTxGas = useSafeTxGas(safeTx)
+  const recommendedSafeTxGas = useSafeTxGas(isPrivate ? undefined : safeTx)
 
   const canEdit = !isSigned
   const isReadOnly = !canEdit

@@ -17,6 +17,7 @@ const ConfirmBatch = (props: ReviewTransactionProps) => {
   const batchTxs = useDraftBatch()
 
   useEffect(() => {
+    if (!batchTxs.length) return
     const calls = batchTxs.map((tx) => tx.txData)
     createMultiSendCallOnlyTx(calls).then(setSafeTx).catch(setSafeTxError)
   }, [batchTxs, setSafeTx, setSafeTxError])

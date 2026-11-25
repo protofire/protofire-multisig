@@ -1,0 +1,31 @@
+{
+  "fiatTotal": "0",
+  "items": [
+    {
+      "tokenInfo": {
+        "type": "ERC20",
+        "address": "0x00000000000000000000000000000000E2e70ce1",
+        "decimals": 18,
+        "symbol": "PQT",
+        "name": "Private queue test token",
+        "logoUri": ""
+      },
+      "balance": "100000000000000000000",
+      "fiatBalance": "0",
+      "fiatConversion": "0"
+    },
+    {
+      "tokenInfo": {
+        "type": "NATIVE_TOKEN",
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18,
+        "symbol": "ETH",
+        "name": "Sepolia Ether",
+        "logoUri": ""
+      },
+      "balance": "0",
+      "fiatBalance": "0",
+      "fiatConversion": "0"
+    }
+  ]
+}

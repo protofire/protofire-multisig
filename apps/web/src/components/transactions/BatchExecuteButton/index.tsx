@@ -11,7 +11,8 @@ import useWallet from '@/hooks/wallets/useWallet'
 import useTxQueue from '@/hooks/useTxQueue'
 import { TxModalContext } from '@/components/tx-flow'
 
-const BatchExecuteButton = () => {
+/** `hideWhenDisabled` hides the button instead of disabling it, e.g. when a private queue has its own bulk execute. */
+const BatchExecuteButton = ({ hideWhenDisabled = false }: { hideWhenDisabled?: boolean }) => {
   const { setTxFlow } = useContext(TxModalContext)
   const pendingTxs = useAppSelector(selectPendingTxs)
   const hoverContext = useContext(BatchExecuteHoverContext)
@@ -39,6 +40,8 @@ const BatchExecuteButton = () => {
 
     setTxFlow(<ExecuteBatchFlow txs={batchableTransactions} />, undefined, false)
   }
+
+  if (hideWhenDisabled && isDisabled) return null
 
   return (
     <>

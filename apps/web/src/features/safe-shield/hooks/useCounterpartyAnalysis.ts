@@ -12,7 +12,10 @@ import type { RecipientAnalysisResults, ContractAnalysisResults } from '@safe-gl
 import type { AsyncResult } from '@safe-global/utils/hooks/useAsync'
 import type { SafeTransaction } from '@safe-global/types-kit'
 
-export function useCounterpartyAnalysis(overrideSafeTx?: SafeTransaction): {
+export function useCounterpartyAnalysis(
+  overrideSafeTx?: SafeTransaction,
+  skip = false,
+): {
   recipient: AsyncResult<RecipientAnalysisResults>
   contract: AsyncResult<ContractAnalysisResults>
 } {
@@ -29,7 +32,7 @@ export function useCounterpartyAnalysis(overrideSafeTx?: SafeTransaction): {
   return useCounterpartyAnalysisUtils({
     safeAddress,
     chainId,
-    safeTx: overrideSafeTx || safeTx,
+    safeTx: skip ? undefined : overrideSafeTx || safeTx,
     isInAddressBook: mergedAddressBooks.has,
     ownedSafes,
     web3ReadOnly,

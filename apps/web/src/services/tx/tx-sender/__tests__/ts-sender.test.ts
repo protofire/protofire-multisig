@@ -13,8 +13,10 @@ import {
   dispatchTxProposal,
   dispatchTxSigning,
   dispatchTxRelay,
+  dispatchBatchExecution,
   dispatchBatchExecutionRelay,
 } from '..'
+import * as sdk from '../sdk'
 import {
   BrowserProvider,
   type TransactionReceipt,
@@ -654,6 +656,71 @@ describe('txSender', () => {
       await dispatchTxRelay(tx, safe, `tx-${_label}`, chain)
 
       expect(txEvents.txDispatch).toHaveBeenCalledWith('RELAYING', expect.not.objectContaining({ isSafePays: true }))
+    })
+  })
+
+  describe('dispatchBatchExecution', () => {
+    const multiSendContract = {
+      encode: jest.fn(() => '0xfefe'),
+      getAddress: () => zeroPadValue('0x1234', 20),
+    } as unknown as MultiSendCallOnlyContractImplementationType
+
+    const mockSigner = () => {
+      const sendTransaction = jest.fn(() => Promise.resolve({ hash: '0xbatch' }))
+      const signerSpy = jest
+        .spyOn(sdk, 'getUncheckedSigner')
+        .mockResolvedValue({ sendTransaction } as unknown as Awaited<ReturnType<typeof sdk.getUncheckedSigner>>)
+      return { sendTransaction, signerSpy }
+    }
+
+    afterEach(() => {
+      jest.mocked(txEvents.txDispatch).mockClear()
+    })
+
+    it('sends the wallet nonce it is given', async () => {
+      const { sendTransaction, signerSpy } = mockSigner()
+
+      await dispatchBatchExecution(
+        [{ txId: 'multisig_0x01' }],
+        multiSendContract,
+        '0x12',
+        MockEip1193Provider,
+        '5',
+        SIGNER_ADDRESS,
+        toBeHex('0x567', 20),
+        { nonce: 9 },
+        2,
+      )
+
+      expect(sendTransaction).toHaveBeenCalledWith(expect.objectContaining({ data: '0xfefe', nonce: 9 }))
+      signerSpy.mockRestore()
+    })
+
+    it('lets the wallet pick its nonce when none is given', async () => {
+      const { sendTransaction, signerSpy } = mockSigner()
+      const nonceSpy = jest.spyOn(web3, 'getUserNonce').mockResolvedValue(4)
+
+      await expect(
+        dispatchBatchExecution(
+          [{ txId: 'private_0x01' }, { txId: 'private_0x02' }],
+          multiSendContract,
+          '0x12',
+          MockEip1193Provider,
+          '5',
+          SIGNER_ADDRESS,
+          toBeHex('0x567', 20),
+          {},
+          2,
+        ),
+      ).resolves.toBe('0xbatch')
+
+      expect(sendTransaction).toHaveBeenCalledWith(expect.not.objectContaining({ nonce: expect.anything() }))
+      expect(txEvents.txDispatch).toHaveBeenCalledWith(
+        'PROCESSING',
+        expect.objectContaining({ txId: 'private_0x02', txHash: '0xbatch', signerNonce: 4 }),
+      )
+      signerSpy.mockRestore()
+      nonceSpy.mockRestore()
     })
   })
 

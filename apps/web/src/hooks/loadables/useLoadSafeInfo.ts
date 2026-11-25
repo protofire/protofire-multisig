@@ -1,17 +1,21 @@
 import { selectUndeployedSafe } from '@/features/counterfactual/store'
 import { CounterfactualFeature } from '@/features/counterfactual'
 import { useLoadFeature } from '@/features/__core__'
+import { PrivateQueueFeature, usePrivateQueueModeFor } from '@/features/private-queue'
+import { useWeb3ReadOnly } from '@/hooks/wallets/web3ReadOnly'
 import { useAppSelector } from '@/store'
 import { useEffect, useMemo } from 'react'
 import { useSafesGetSafeV1Query } from '@safe-global/store/gateway/AUTO_GENERATED/safes'
 import type { ExtendedSafeInfo } from '@safe-global/store/slices/SafeInfo/types'
 import useAsync, { type AsyncResult } from '@safe-global/utils/hooks/useAsync'
 import useChainId from '../useChainId'
+import useIntervalCounter from '../useIntervalCounter'
 import useSafeInfo from '../useSafeInfo'
 import { Errors, logError } from '@/services/exceptions'
 import { POLLING_INTERVAL } from '@/config/constants'
 import { useCurrentChain } from '../useChains'
 import { useSafeAddressFromUrl } from '../useSafeAddressFromUrl'
+import { sameAddress } from '@safe-global/utils/utils/addresses'
 
 const useLoadSafeInfo = (): AsyncResult<ExtendedSafeInfo> => {
   const address = useSafeAddressFromUrl()
@@ -44,6 +48,24 @@ const useLoadSafeInfo = (): AsyncResult<ExtendedSafeInfo> => {
     },
   )
 
+  const privateQueueMode = usePrivateQueueModeFor(chainId, address)
+  const web3ReadOnly = useWeb3ReadOnly()
+  const { readSafeInfoFromChain, $isReady: isPrivateQueueReady } = useLoadFeature(PrivateQueueFeature)
+  const shouldReadFromChain = !!cgwError && privateQueueMode === 'links'
+  const canReadFromChain = shouldReadFromChain && isPrivateQueueReady && !!web3ReadOnly
+  const [rpcPollCount] = useIntervalCounter(POLLING_INTERVAL, canReadFromChain)
+
+  const [rpcData, rpcError] = useAsync<ExtendedSafeInfo | undefined>(
+    async () => {
+      if (!canReadFromChain || !chainId || !address) return
+      return readSafeInfoFromChain(web3ReadOnly, chainId, address)
+    },
+    // rpcPollCount re-triggers the read on every polling tick
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [canReadFromChain, web3ReadOnly, chainId, address, readSafeInfoFromChain, rpcPollCount],
+    false,
+  )
+
   const cgwDataWithDeployed = cgwData ? { ...cgwData, deployed: true } : undefined
 
   // Log errors
@@ -54,9 +76,14 @@ const useLoadSafeInfo = (): AsyncResult<ExtendedSafeInfo> => {
   }, [cgwError])
 
   // Return stored SafeInfo between polls
-  const safeData = cgwDataWithDeployed ?? undeployedData ?? cache
+  // rpcData is kept between reads, so it may still belong to the previous Safe or chain
+  const isRpcDataCurrent = !!rpcData && rpcData.chainId === chainId && sameAddress(rpcData.address.value, address)
+  const fallbackData = canReadFromChain && isRpcDataCurrent ? rpcData : undefined
+  const isFallbackPending = canReadFromChain && !isRpcDataCurrent && !rpcError
+  const safeData = fallbackData ?? cgwDataWithDeployed ?? undeployedData ?? cache
   // Convert RTK Query error to standard Error for AsyncResult compatibility
   const error = useMemo(() => {
+    if (cgwError && (fallbackData || isFallbackPending)) return undefined
     if (cgwError) {
       const errorMessage =
         'message' in cgwError
@@ -67,9 +94,9 @@ const useLoadSafeInfo = (): AsyncResult<ExtendedSafeInfo> => {
       return new Error(errorMessage)
     }
     return undeployedSafe ? undeployedError : undefined
-  }, [cgwError, undeployedSafe, undeployedError])
+  }, [cgwError, fallbackData, isFallbackPending, undeployedSafe, undeployedError])
 
-  const loading = cgwLoading
+  const loading = fallbackData ? false : isFallbackPending || cgwLoading
 
   return useMemo(() => [safeData, error, loading], [safeData, error, loading])
 }

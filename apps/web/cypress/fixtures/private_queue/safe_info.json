@@ -1,0 +1,41 @@
+{
+  "address": {
+    "value": "0x5aFE00000000000000000000000000000000E2e1",
+    "name": null,
+    "logoUri": null
+  },
+  "chainId": "11155111",
+  "nonce": 3,
+  "threshold": 2,
+  "owners": [
+    {
+      "value": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "name": null,
+      "logoUri": null
+    },
+    {
+      "value": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "name": null,
+      "logoUri": null
+    },
+    {
+      "value": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "name": null,
+      "logoUri": null
+    }
+  ],
+  "implementation": {
+    "value": "0x29fcB43b46531BcA003ddC8FCB67FFE91900C762",
+    "name": "SafeL2 1.4.1",
+    "logoUri": null
+  },
+  "modules": null,
+  "fallbackHandler": null,
+  "guard": null,
+  "version": "1.4.1+L2",
+  "implementationVersionState": "UP_TO_DATE",
+  "collectiblesTag": null,
+  "txQueuedTag": null,
+  "txHistoryTag": null,
+  "messagesTag": null
+}

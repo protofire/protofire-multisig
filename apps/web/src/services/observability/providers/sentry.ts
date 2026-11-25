@@ -1,9 +1,58 @@
 import type { ILogger, IObservabilityProvider } from '../types'
 import * as Sentry from '@sentry/react'
+import type { Breadcrumb, Event } from '@sentry/react'
 import { SENTRY_DSN } from '@/config/constants'
+import { stripUrlFragment } from '@/utils/url'
+import { isEgressGuardActive } from '../egressGuardStatus'
 import packageJson from '../../../../package.json'
 
 const isSentryEnabled = Boolean(SENTRY_DSN)
+
+const BREADCRUMB_URL_KEYS = ['from', 'to', 'url'] as const
+
+const scrubQueryString = (request: NonNullable<Event['request']>): void => {
+  const query = request.query_string
+  if (!query) return
+  const appUrl = typeof query !== 'string' && !Array.isArray(query) ? (query as Record<string, unknown>).appUrl : ''
+  if (appUrl) {
+    request.query_string = { appUrl: appUrl as string }
+  } else {
+    delete request.query_string
+  }
+}
+
+const scrubBreadcrumb = ({ data }: Breadcrumb): void => {
+  if (!data) return
+  BREADCRUMB_URL_KEYS.forEach((key) => {
+    if (typeof data[key] === 'string') data[key] = stripUrlFragment(data[key])
+  })
+}
+
+export const scrubSentryEvent = <T extends Event>(event: T): T => {
+  const { request } = event
+  if (request) {
+    scrubQueryString(request)
+    if (request.url) request.url = stripUrlFragment(request.url)
+  }
+  event.breadcrumbs?.forEach(scrubBreadcrumb)
+  return event
+}
+
+type TransportOptions = Parameters<typeof Sentry.makeFetchTransport>[0]
+
+// Captured before any observability SDK init wraps window.fetch (Datadog and Sentry instrument fetch in init)
+const nativeFetch = typeof window === 'undefined' ? undefined : window.fetch.bind(window)
+
+/**
+ * Sends through the current window.fetch only while the private queue egress guard is installed, so that the guard
+ * can inspect envelopes. Otherwise uses the fetch captured at module load, keeping Sentry requests out of other
+ * fetch instrumentation (e.g. Datadog).
+ */
+const routingFetch: typeof fetch = (input, init) =>
+  isEgressGuardActive() || !nativeFetch ? window.fetch(input, init) : nativeFetch(input, init)
+
+export const sentryTransport = (options: TransportOptions): ReturnType<typeof Sentry.makeFetchTransport> =>
+  Sentry.makeFetchTransport(options, routingFetch)
 
 export class SentryProvider implements IObservabilityProvider {
   readonly name = 'Sentry'
@@ -25,20 +74,8 @@ export class SentryProvider implements IObservabilityProvider {
           'JsonRpcEngine',
           'Non-Error promise rejection captured with keys: code',
         ],
-        beforeSend: (event) => {
-          const request = event.request
-          const query = request?.query_string
-          if (request && query) {
-            const appUrl =
-              typeof query !== 'string' && !Array.isArray(query) ? (query as Record<string, unknown>).appUrl : ''
-            if (appUrl) {
-              request.query_string = { appUrl: appUrl as string }
-            } else {
-              delete request.query_string
-            }
-          }
-          return event
-        },
+        beforeSend: scrubSentryEvent,
+        transport: sentryTransport,
       })
 
       this.isInitialized = true

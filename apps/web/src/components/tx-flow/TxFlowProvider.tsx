@@ -30,6 +30,7 @@ import { useIsCounterfactualSafe } from '@/features/counterfactual'
 import useTxDetails from '@/hooks/useTxDetails'
 import useSafeInfo from '@/hooks/useSafeInfo'
 import { useSafeShield } from '@/features/safe-shield/SafeShieldContext'
+import type { SubmitCallback } from './TxFlow'
 
 export type TxFlowContextType<T extends unknown = any> = {
   step: number
@@ -82,6 +83,8 @@ export type TxFlowContextType<T extends unknown = any> = {
   isBatch: boolean
   isBatchable: boolean
   role?: Role
+  isPrivateFlow: boolean
+  onFlowSubmit: SubmitCallback
 }
 
 export const initialContext: TxFlowContextType = {
@@ -120,6 +123,8 @@ export const initialContext: TxFlowContextType = {
   canExecuteThroughRole: false,
   isBatch: false,
   isBatchable: true,
+  isPrivateFlow: false,
+  onFlowSubmit: () => {},
 }
 
 export const TxFlowContext = createContext<TxFlowContextType>(initialContext)
@@ -139,6 +144,8 @@ export type TxFlowProviderProps<T extends unknown> = {
   txLayoutProps?: TxFlowContextType['txLayoutProps']
   isBatch?: TxFlowContextType['isBatch']
   isBatchable?: TxFlowContextType['isBatchable']
+  isPrivateFlow?: TxFlowContextType['isPrivateFlow']
+  onFlowSubmit?: TxFlowContextType['onFlowSubmit']
 }
 
 const TxFlowProvider = <T extends unknown>({
@@ -156,6 +163,8 @@ const TxFlowProvider = <T extends unknown>({
   isRejection = initialContext.isRejection,
   isBatch = initialContext.isBatch,
   isBatchable = initialContext.isBatchable,
+  isPrivateFlow = initialContext.isPrivateFlow,
+  onFlowSubmit = initialContext.onFlowSubmit,
 }: TxFlowProviderProps<T>): ReactElement => {
   const signer = useSigner()
   const isSafeOwner = useIsSafeOwner()
@@ -264,6 +273,8 @@ const TxFlowProvider = <T extends unknown>({
     txDetailsLoading,
     isBatch,
     isBatchable,
+    isPrivateFlow,
+    onFlowSubmit,
   }
 
   return <TxFlowContext.Provider value={value}>{children}</TxFlowContext.Provider>

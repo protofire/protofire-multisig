@@ -1,13 +1,17 @@
 import { renderHook, waitFor, act } from '@/tests/test-utils'
 import { SafeShieldProvider, useSafeShield } from '../SafeShieldContext'
-import { Severity, StatusGroup, ThreatStatus } from '@safe-global/utils/features/safe-shield/types'
+import { SafeStatus, Severity, StatusGroup, ThreatStatus } from '@safe-global/utils/features/safe-shield/types'
 import type { SafeTransaction } from '@safe-global/types-kit'
 import { SafeTxContext } from '@/components/tx-flow/SafeTxProvider'
 import type { ReactNode } from 'react'
 import { Provider } from 'react-redux'
 import { makeStore } from '@/store'
+import { http } from 'msw'
+import { server } from '@/tests/server'
 
 jest.mock('@/hooks/useChains', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ configs: [] })),
   useHasFeature: jest.fn(() => false),
   useCurrentChain: jest.fn(() => ({ chainId: '1' })),
 }))
@@ -30,7 +34,14 @@ jest.mock('@/hooks/useIsTrustedSafe', () => ({
 jest.mock('@/hooks/useSafeInfo', () => ({
   __esModule: true,
   default: jest.fn(() => ({
-    safe: { chainId: '1', owners: [], threshold: 1 },
+    safe: {
+      chainId: '1',
+      owners: [],
+      threshold: 1,
+      version: '1.4.1',
+      deployed: true,
+      address: { value: '0x1234567890123456789012345678901234567890' },
+    },
     safeAddress: '0x1234567890123456789012345678901234567890',
   })),
 }))
@@ -40,7 +51,7 @@ jest.mock('@/features/myAccounts', () => ({
 }))
 
 jest.mock('@/features/erc7730', () => ({
-  ClearSigningLookupProvider: ({ children }: { children: ReactNode }) => children,
+  ClearSigningLookupProvider: jest.fn(({ children }: { children: ReactNode }) => children),
 }))
 
 const mockSafeTxContextValue = {
@@ -57,6 +68,10 @@ const mockSafeTxContextValue = {
 
 const mockUseThreatAnalysis = jest.requireMock('../hooks').useThreatAnalysis
 const mockUseHasFeature = jest.requireMock('@/hooks/useChains').useHasFeature
+const mockUseIsTrustedSafe = jest.requireMock('@/hooks/useIsTrustedSafe').default
+const mockClearSigningLookupProvider = jest.requireMock('@/features/erc7730').ClearSigningLookupProvider
+const mockedHooks = jest.requireMock('../hooks')
+const actualHooks = jest.requireActual('../hooks')
 
 const buildSafeTransaction = (data: string): SafeTransaction => ({
   addSignature: jest.fn(),
@@ -232,6 +247,96 @@ describe('SafeShieldContext', () => {
 
     await waitFor(() => {
       expect(result.current.isRiskConfirmed).toBe(false)
+    })
+  })
+
+  describe('isDisabled', () => {
+    const recipient = '0x00000000000000000000000000000000000000bb'
+    let requestedUrls: string[]
+
+    const renderShield = (isDisabled?: boolean) => {
+      const safeTx = buildSafeTransaction('0x1234')
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <Provider store={makeStore(undefined, { skipBroadcast: true })}>
+          <SafeTxContext.Provider value={{ ...mockSafeTxContextValue, safeTx }}>
+            <SafeShieldProvider isDisabled={isDisabled}>{children}</SafeShieldProvider>
+          </SafeTxContext.Provider>
+        </Provider>
+      )
+      const rendered = renderHook(() => useSafeShield(), { wrapper })
+      act(() => {
+        rendered.result.current.setSafeTx(safeTx)
+        rendered.result.current.setRecipientAddresses([recipient])
+      })
+      return rendered
+    }
+
+    const waitForAnalyzers = () => act(() => new Promise((resolve) => setTimeout(resolve, 700)))
+
+    const securityRequests = () => requestedUrls.filter((url) => url.includes('/security/'))
+
+    beforeEach(() => {
+      requestedUrls = []
+      server.use(
+        http.all('*', ({ request }) => {
+          requestedUrls.push(request.url)
+        }),
+      )
+      mockedHooks.useRecipientAnalysis.mockImplementation(actualHooks.useRecipientAnalysis)
+      mockedHooks.useCounterpartyAnalysis.mockImplementation(actualHooks.useCounterpartyAnalysis)
+      mockUseThreatAnalysis.mockImplementation(actualHooks.useThreatAnalysis)
+    })
+
+    afterEach(() => {
+      mockedHooks.useRecipientAnalysis.mockImplementation(() => undefined)
+      mockedHooks.useCounterpartyAnalysis.mockImplementation(() => ({
+        recipient: [undefined, undefined, false],
+        contract: [undefined, undefined, false],
+      }))
+      mockUseThreatAnalysis.mockReset()
+      mockUseIsTrustedSafe.mockReturnValue(true)
+    })
+
+    it('requests the security analysis when enabled', async () => {
+      renderShield()
+      await waitForAnalyzers()
+
+      expect(securityRequests().length).toBeGreaterThan(0)
+    })
+
+    it('does not request the security analysis for a set safeTx and recipients', async () => {
+      renderShield(true)
+      await waitForAnalyzers()
+
+      expect(securityRequests()).toEqual([])
+    })
+
+    it('keeps the local untrusted Safe check without requesting the security analysis', async () => {
+      mockUseIsTrustedSafe.mockReturnValue(false)
+
+      const { result } = renderShield(true)
+      await waitForAnalyzers()
+
+      expect(result.current.safeAnalysis?.type).toBe(SafeStatus.UNTRUSTED)
+      expect(result.current.needsRiskConfirmation).toBe(true)
+      expect(result.current.isRiskConfirmed).toBe(false)
+      expect(securityRequests()).toEqual([])
+
+      act(() => result.current.setIsRiskConfirmed(true))
+      expect(result.current.isRiskConfirmed).toBe(true)
+    })
+
+    it('does not require risk confirmation for a trusted Safe', () => {
+      const { result } = renderShield(true)
+
+      expect(result.current.safeAnalysis).toBeNull()
+      expect(result.current.needsRiskConfirmation).toBe(false)
+    })
+
+    it('does not mount the clear signing lookup provider', () => {
+      renderShield(true)
+
+      expect(mockClearSigningLookupProvider).not.toHaveBeenCalled()
     })
   })
 })

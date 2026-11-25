@@ -1,4 +1,4 @@
-import { safeEncodeURI } from '@/utils/url'
+import { safeEncodeURI, stripUrlFragment } from '@/utils/url'
 
 describe('safeEncodeURI', () => {
   it('should handle URLs with already encoded parentheses', () => {
@@ -32,5 +32,16 @@ describe('safeEncodeURI', () => {
     const result = safeEncodeURI(url)
     // decodeURI will fail on %ZZ, so it should encode the original
     expect(result).toBe('https://example.com/image%25ZZ.png')
+  })
+})
+
+describe('stripUrlFragment', () => {
+  it('removes everything from the first #', () => {
+    expect(stripUrlFragment('https://example.com/a?b=1#v1.x#y')).toBe('https://example.com/a?b=1')
+    expect(stripUrlFragment('/a#')).toBe('/a')
+  })
+
+  it('keeps URLs without a fragment', () => {
+    expect(stripUrlFragment('/a?b=1')).toBe('/a?b=1')
   })
 })

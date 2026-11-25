@@ -44,6 +44,7 @@ import { decodeMultiSendData } from '@safe-global/protocol-kit'
 import { getOriginPath } from './url'
 import { FEATURES, hasFeature } from '@safe-global/utils/utils/chains'
 import { getStoreInstance } from '@/store'
+import { isPrivateTxId } from '@/utils/privateTxId'
 
 // Re-exported from tx-details.ts to avoid pulling heavy deps into the bundle
 import { getTransactionDetails } from '@/utils/tx-details'
@@ -408,6 +409,10 @@ export const makeTxFromDetails = (txDetails: TransactionDetails): ModuleTransact
 export const getSafeTxHashFromTxId = (txId: string) => {
   if (txId.startsWith('multisig_')) {
     return txId.slice(-66)
+  }
+
+  if (isPrivateTxId(txId)) {
+    return txId.split('_').pop()
   }
 
   return

@@ -13,6 +13,7 @@ import CheckWallet from '@/components/common/CheckWallet'
 import PlusIcon from '@/public/images/common/plus.svg'
 import EmptyBatch from './EmptyBatch'
 import BatchTxList from './BatchTxList'
+import { usePrivateQueueMode } from '@/features/private-queue'
 
 const BatchSidebar = ({ isOpen, onToggle }: { isOpen: boolean; onToggle: (open: boolean) => void }) => {
   const { txFlow, setTxFlow } = useContext(TxModalContext)
@@ -28,8 +29,10 @@ const BatchSidebar = ({ isOpen, onToggle }: { isOpen: boolean; onToggle: (open: 
   }, [deleteTx, batchTxs])
 
   // Close confirmation flow when batch is empty
+  // A private batch stays open after signing to show its share link, which closes the flow itself
+  const isPrivateQueue = usePrivateQueueMode() === 'links'
   const isConfirmationFlow = txFlow?.type === ConfirmBatchFlow
-  const shouldExitFlow = isConfirmationFlow && batchTxs.length === 0
+  const shouldExitFlow = isConfirmationFlow && batchTxs.length === 0 && !isPrivateQueue
   useEffect(() => {
     if (shouldExitFlow) {
       setTxFlow(undefined)

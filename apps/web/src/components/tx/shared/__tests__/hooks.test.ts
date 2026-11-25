@@ -26,6 +26,11 @@ import { FEATURES } from '@safe-global/utils/utils/chains'
 import { MockEip1193Provider } from '@/tests/mocks/providers'
 import { type SignerWallet } from '@/components/common/WalletProvider'
 import { type NestedWallet } from '@/utils/nested-safe-wallet'
+import { http, HttpResponse } from 'msw'
+import { server } from '@/tests/server'
+import { GATEWAY_URL } from '@/config/gateway'
+import type { RootState } from '@/store'
+import { privateSafeKey } from '@/features/private-queue/utils/safeKey'
 
 // features: [] avoids chainBuilder()'s random default feature set flipping Hedera-specific
 // behavior (hasFeature(chain, FEATURES.HEDERA)) on for tests that aren't about Hedera at all.
@@ -656,6 +661,61 @@ describe('SignOrExecute hooks', () => {
   })
 
   describe('useRecommendedNonce', () => {
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    const setupLinksMode = (cgwRecommendedNonce: number | 'error') => {
+      server.use(
+        http.get(`${GATEWAY_URL}/v1/chains/:chainId/safes/:safeAddress/nonces`, () =>
+          cgwRecommendedNonce === 'error'
+            ? HttpResponse.json({ message: 'down' }, { status: 503 })
+            : HttpResponse.json({ currentNonce: 5, recommendedNonce: cgwRecommendedNonce }),
+        ),
+      )
+      jest.spyOn(useChains, 'useHasFeature').mockReturnValue(true)
+      const mockSafeInfo = safeInfoBuilder().with({ nonce: 5, chainId: '1' }).build()
+      const safeAddress = mockSafeInfo.address.value
+      jest.spyOn(useSafeInfoHook, 'default').mockReturnValue({
+        safe: { ...mockSafeInfo, deployed: true },
+        safeAddress,
+        safeLoaded: true,
+        safeLoading: false,
+      })
+      const key = privateSafeKey('1', safeAddress)
+      const record = (nonce: number) => ({ safeTxHash: `0x${nonce}`, tx: { nonce }, createdAt: nonce })
+      const initialReduxState = {
+        privateQueue: { modes: { [key]: 'links' }, txs: { [key]: { '0x5': record(5), '0x6': record(6) } } },
+      } as unknown as Partial<RootState>
+
+      return renderHook(useRecommendedNonce, { initialReduxState })
+    }
+
+    it('should skip the nonces of public queued transactions in links mode', async () => {
+      const { result } = setupLinksMode(9)
+
+      await waitFor(() => {
+        expect(result.current).toEqual(9)
+      })
+    })
+
+    it('should keep the next private nonce in links mode when it is above the public recommended nonce', async () => {
+      const { result } = setupLinksMode(6)
+
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(result.current).toEqual(7)
+    })
+
+    it('should fall back to the private nonce in links mode when the gateway does not answer', async () => {
+      const { result } = setupLinksMode('error')
+
+      await waitFor(() => {
+        expect(result.current).toEqual(7)
+      })
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(result.current).toEqual(7)
+    })
+
     it('should return undefined without safe info', async () => {
       jest.spyOn(useSafeInfoHook, 'default').mockReturnValue({
         safe: { ...defaultSafeInfo, deployed: false },

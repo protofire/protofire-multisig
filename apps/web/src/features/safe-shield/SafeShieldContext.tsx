@@ -43,20 +43,23 @@ type SafeShieldContextType = {
 
 const SafeShieldContext = createContext<SafeShieldContextType | null>(null)
 
-export const SafeShieldProvider = ({ children }: { children: ReactNode }) => {
+const NO_RECIPIENTS: string[] = []
+
+export const SafeShieldProvider = ({ children, isDisabled = false }: { children: ReactNode; isDisabled?: boolean }) => {
   const safeTxContext = useContext(SafeTxContext)
   const [recipientAddresses, setRecipientAddresses] = useState<string[] | undefined>(undefined)
   const [safeTx, setSafeTx] = useState<SafeTransaction | undefined>(undefined)
+  const analyzedSafeTx = isDisabled ? undefined : safeTx
 
-  const recipientOnlyAnalysis = useRecipientAnalysis(recipientAddresses)
-  const counterpartyAnalysis = useCounterpartyAnalysis(safeTx)
+  const recipientOnlyAnalysis = useRecipientAnalysis(isDisabled ? NO_RECIPIENTS : recipientAddresses)
+  const counterpartyAnalysis = useCounterpartyAnalysis(analyzedSafeTx, isDisabled)
   const [{ token: hypernativeAuthToken }] = useAuthToken()
-  const threat = useThreatAnalysis(safeTx, hypernativeAuthToken) ?? [undefined, undefined, false]
+  const threat = useThreatAnalysis(analyzedSafeTx, hypernativeAuthToken, isDisabled) ?? [undefined, undefined, false]
   const [threatAnalysisResult] = threat
 
   const recipient = recipientOnlyAnalysis || counterpartyAnalysis.recipient
   const contract = counterpartyAnalysis.contract
-  const safeShieldTx = safeTx || safeTxContext.safeTx
+  const safeShieldTx = isDisabled ? undefined : safeTx || safeTxContext.safeTx
 
   // Safe-level analysis: untrusted Safe check
   const { safeAnalysis, addToTrustedList } = useUntrustedSafeAnalysis()
@@ -101,7 +104,7 @@ export const SafeShieldProvider = ({ children }: { children: ReactNode }) => {
         addToTrustedList,
       }}
     >
-      <ClearSigningLookupProvider>{children}</ClearSigningLookupProvider>
+      {isDisabled ? children : <ClearSigningLookupProvider>{children}</ClearSigningLookupProvider>}
     </SafeShieldContext.Provider>
   )
 }
