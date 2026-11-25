@@ -35,7 +35,7 @@ export const WalletInfo = ({ wallet, balance, currentChainId, onboard, addressBo
   const prefix = chainInfo?.shortName
   const hideNativeToken = chainInfo ? hasFeature(chainInfo, FEATURES.HIDE_NATIVE_TOKEN) : false
   const connectWallet = useConnectWallet()
-  const { accountId: hederaAccountId, isHedera } = useHederaAccountId(wallet.address, wallet.chainId)
+  const { accountId: hederaAccountId, isHedera } = useHederaAccountId(wallet.address, currentChainId)
 
   const handleSwitchWallet = () => {
     if (onboard) {

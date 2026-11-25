@@ -3,6 +3,7 @@ import { HederaNetwork } from '@/utils/hedera'
 import { type EIP1193Provider } from '@web3-onboard/core'
 import WalletOverview from '@/components/common/WalletOverview'
 import * as useChains from '@/hooks/useChains'
+import * as useChainIdHook from '@/hooks/useChainId'
 import * as useHederaAccountIdHook from '@/hooks/useHederaAccountId'
 import { chainBuilder } from '@/tests/builders/chains'
 
@@ -50,5 +51,41 @@ describe('WalletOverview', () => {
     const { getByText } = render(<WalletOverview wallet={{ ...mockWallet, chainId: '1' }} />)
 
     expect(getByText('0xd89c...2036')).toBeInTheDocument()
+  })
+
+  describe('wallet connected to Hedera', () => {
+    const mockHederaAccountIdByChain = () =>
+      jest
+        .spyOn(useHederaAccountIdHook, 'default')
+        .mockImplementation((_address, chainId) =>
+          chainId === '296'
+            ? { accountId: '0.0.10920492', network: HederaNetwork.TESTNET, isHedera: true }
+            : { accountId: undefined, isHedera: false },
+        )
+
+    beforeEach(() => {
+      jest
+        .spyOn(useChains, 'useChain')
+        .mockReturnValue(chainBuilder().with({ chainId: '296', shortName: 'hedera' }).build())
+    })
+
+    it('should show the hex address on a Safe of another chain', () => {
+      jest.spyOn(useChainIdHook, 'default').mockReturnValue('1')
+      mockHederaAccountIdByChain()
+
+      const { getByText, queryByText } = render(<WalletOverview wallet={{ ...mockWallet, label: 'MetaMask' }} />)
+
+      expect(getByText('0xd89c...2036')).toBeInTheDocument()
+      expect(queryByText('0.0.10920492')).not.toBeInTheDocument()
+    })
+
+    it('should show the native account id on a Hedera Safe', () => {
+      jest.spyOn(useChainIdHook, 'default').mockReturnValue('296')
+      mockHederaAccountIdByChain()
+
+      const { getByText } = render(<WalletOverview wallet={{ ...mockWallet, label: 'MetaMask' }} />)
+
+      expect(getByText('0.0.10920492')).toBeInTheDocument()
+    })
   })
 })

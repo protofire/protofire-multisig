@@ -119,4 +119,36 @@ describe('WalletInfo', () => {
     // getByText throws if it matches more than one element, so this alone proves there's no dupe.
     expect(getByText('HashPack')).toBeInTheDocument()
   })
+
+  it('should show the regular address when the wallet is on Hedera but the opened Safe is on another chain', () => {
+    jest
+      .spyOn(useHederaAccountIdHook, 'default')
+      .mockImplementation((_address, chainId) =>
+        chainId === '296'
+          ? { accountId: '0.0.10920492', network: HederaNetwork.TESTNET, isHedera: true }
+          : { accountId: undefined, isHedera: false },
+      )
+    jest.spyOn(useChains, 'useChain').mockReturnValue(chainBuilder().with({ chainId: '296' }).build())
+
+    const metamaskOnHedera = {
+      ...mockWallet,
+      label: 'MetaMask',
+      chainId: '296',
+      address: '0xd89cfd973d251ff04d345a4962afb5efa6382036',
+    }
+
+    const { getByText, queryByText } = render(
+      <WalletInfo
+        wallet={metamaskOnHedera}
+        onboard={mockOnboard}
+        addressBook={{}}
+        handleClose={jest.fn()}
+        balance={undefined}
+        currentChainId="1"
+      />,
+    )
+
+    expect(queryByText('0.0.10920492')).not.toBeInTheDocument()
+    expect(getByText('0xd89c...2036')).toBeInTheDocument()
+  })
 })

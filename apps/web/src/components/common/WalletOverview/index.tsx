@@ -7,6 +7,7 @@ import EthHashInfo from '@/components/common/EthHashInfo'
 import WalletIcon from '@/components/common/WalletIcon'
 import type { ConnectedWallet } from '@/hooks/wallets/useOnboard'
 import { useChain } from '@/hooks/useChains'
+import useChainId from '@/hooks/useChainId'
 import useHederaAccountId from '@/hooks/useHederaAccountId'
 import WalletBalance from '@/components/common/WalletBalance'
 import { FEATURES, hasFeature } from '@safe-global/utils/utils/chains'
@@ -41,7 +42,10 @@ const WalletOverview = ({
   // Hedera's chain shortName ("hedera") is long enough that a "hedera:0x0000...236F" prefixed
   // address overflows this compact pill — show the shorter native account id instead, matching
   // how Hedera wallets identify an account primarily by its 0.0.X id, not its 0x alias.
-  const { accountId: hederaAccountId, isHedera } = useHederaAccountId(wallet.address, wallet.chainId)
+  // Keyed on the opened Safe's chain, not the wallet's: an EVM wallet left on Hedera must show
+  // its 0x address on other chains' Safes.
+  const currentChainId = useChainId()
+  const { accountId: hederaAccountId, isHedera } = useHederaAccountId(wallet.address, currentChainId)
 
   return (
     <Box className={css.container}>
