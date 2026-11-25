@@ -15,6 +15,7 @@ import { BRAND_NAME } from '@/config/constants'
 import { NestedSafesList } from '@/components/settings/NestedSafesList'
 import { FeeTokenPreference } from '@/components/settings/FeeTokenPreference'
 import { TokenAssociation } from '@/components/settings/TokenAssociation'
+import MultisigMcp from '@/components/settings/MultisigMcp'
 
 const Setup: NextPage = () => {
   const { safe, safeLoaded } = useSafeInfo()
@@ -86,6 +87,8 @@ const Setup: NextPage = () => {
 
           <RequiredConfirmation threshold={threshold} owners={ownerLength} />
         </Paper>
+
+        <MultisigMcp />
 
         <SpendingLimitsSettings />
 

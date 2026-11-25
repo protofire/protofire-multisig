@@ -16,6 +16,9 @@ export const IMPRINT_LINK =
   process.env.NEXT_PUBLIC_IMPRINT_LINK ||
   'https://raw.githubusercontent.com/protofire/safe-legal/refs/heads/main/imprint.md'
 
+// Hosted read-only MCP server; unset hides the Multisig MCP settings, sidebar item, banner and page (white-label instances)
+export const MCP_URL = process.env.NEXT_PUBLIC_MCP_URL || ''
+
 export const LIFI_WIDGET_URL = process.env.NEXT_PUBLIC_LIFI_WIDGET_URL || 'https://lifi-swap.safe.protofire.io/'
 export const LIFI_INTEGRATOR_ID = 'protofire-safe'
 

@@ -20,6 +20,7 @@ import SuggestionIcon from '@/public/images/common/lightbulb.svg'
 import { darkPalette } from '@safe-global/theme'
 import IndexingStatus from '@/components/sidebar/IndexingStatus'
 import { useIsOfficialHost } from '@/hooks/useIsOfficialHost'
+import MultisigMcpSidebarItem from '@/components/multisig-mcp/MultisigMcpSidebarItem'
 
 const SidebarFooter = (): ReactElement => {
   const dispatch = useAppDispatch()
@@ -51,6 +52,8 @@ const SidebarFooter = (): ReactElement => {
           <Divider flexItem sx={{ borderColor: 'background.main' }} />
         </>
       )}
+      <MultisigMcpSidebarItem />
+
       <ListItem style={{ padding: 'var(--space-1)' }}>
         <a target="_blank" rel="noopener noreferrer" href={PROTOFIRE_SUPPORT_LINK} style={{ width: '100%' }}>
           <SidebarListItemButton>

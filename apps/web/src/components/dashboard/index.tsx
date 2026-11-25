@@ -39,6 +39,8 @@ import {
 import { useLoadFeature } from '@/features/__core__'
 import { SafeHealthFeature } from '@/features/safe-health'
 import { EurcvBoostBanner, eurcvBoostBannerID } from '@/components/dashboard/NewsCarousel/banners/EurcvBoostBanner'
+import { MultisigMcpBanner, multisigMcpBannerID } from '@/components/dashboard/NewsCarousel/banners/MultisigMcpBanner'
+import { MCP_URL } from '@/config/constants.extra'
 
 const RecoveryHeader = dynamic(() => import('@/features/recovery/components/RecoveryHeader'))
 const PositionsWidget = dynamic(() => import('@/features/positions/components/PositionsWidget'))
@@ -80,6 +82,7 @@ const Dashboard = (): ReactElement => {
       eligibilityState: isEligible === false,
     },
     isStakingBannerVisible && { id: stakeBannerID, element: StakeBanner },
+    MCP_URL && { id: multisigMcpBannerID, element: MultisigMcpBanner },
   ].filter(Boolean) as BannerItem[]
 
   const noAssets = balancesLoaded && items.length === 0

@@ -11,6 +11,7 @@ export const AppRoutes = {
   migrate: '/migrate',
   stake: '/stake',
   privacy: '/privacy',
+  multisigMcp: '/multisig-mcp',
   licenses: '/licenses',
   index: '/',
   imprint: '/imprint',
