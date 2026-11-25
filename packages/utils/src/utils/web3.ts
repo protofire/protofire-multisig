@@ -2,8 +2,8 @@ import type { TypedData } from '@safe-global/store/gateway/AUTO_GENERATED/messag
 import type { JsonRpcSigner } from 'ethers'
 import { TypedDataEncoder } from 'ethers'
 import type { TypedDataDomain } from 'ethers'
-import { adjustVInSignature } from '@safe-global/protocol-kit/dist/src/utils/signatures'
-import { SigningMethod } from '@safe-global/protocol-kit'
+import { adjustVInSignature } from '@safe-global/protocol-kit'
+import { SigningMethod } from '@safe-global/types-kit'
 import { isTronChain } from '@safe-global/utils/utils/chains'
 
 export const hashTypedData = (typedData: TypedData): string => {

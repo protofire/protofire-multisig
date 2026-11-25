@@ -10,7 +10,7 @@ import {
   _getRecoveryQueueItemTimestamps,
   _isMaliciousRecovery,
 } from '../recovery-state'
-import { encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils/transactions/utils'
+import { encodeMultiSendData } from '@safe-global/protocol-kit'
 import { getMultiSendCallOnlyDeployment, getSafeSingletonDeployment } from '@safe-global/safe-deployments'
 import { Interface } from 'ethers'
 import { chainBuilder } from '@/tests/builders/chains'
@@ -18,7 +18,7 @@ import { getLatestSafeVersion } from '@safe-global/utils/utils/chains'
 import { getModuleInstance, KnownContracts, ContractAbis } from '@gnosis.pm/zodiac'
 import { createMockWeb3Provider } from '@safe-global/utils/tests/web3Provider'
 import { MULTICALL_ABI } from '@safe-global/utils/utils/multicall'
-import { SENTINEL_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { SENTINEL_ADDRESS } from '@safe-global/utils/utils/constants'
 import { logError, Errors } from '@/services/exceptions'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/tests/server'

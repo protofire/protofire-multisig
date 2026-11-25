@@ -33,6 +33,7 @@ export interface ActionCardProps {
   learnMore?: LearnMoreLink
   trackingEvent?: AnalyticsEvent
   testId?: string
+  actionTestId?: string
 }
 
 const ACTION_BUTTON_SX = {
@@ -78,9 +79,11 @@ const DEFAULT_LEARN_MORE_EVENT: AnalyticsEvent = {
 const ActionButton = ({
   action,
   trackingEvent,
+  testId,
 }: {
   action: ActionCardButton
   trackingEvent?: AnalyticsEvent
+  testId?: string
 }): ReactElement => {
   if (action.href) {
     return (
@@ -93,6 +96,7 @@ const ActionButton = ({
         rel={action.rel}
         endIcon={<KeyboardArrowRightRoundedIcon />}
         sx={ACTION_BUTTON_SX}
+        data-testid={testId}
         onClick={trackingEvent ? () => trackEvent(trackingEvent) : undefined}
       >
         {action.label}
@@ -106,6 +110,7 @@ const ActionButton = ({
       size="small"
       endIcon={<KeyboardArrowRightRoundedIcon />}
       sx={ACTION_BUTTON_SX}
+      data-testid={testId}
       onClick={() => {
         if (trackingEvent) {
           trackEvent(trackingEvent)
@@ -126,6 +131,7 @@ export const ActionCard = ({
   learnMore,
   trackingEvent,
   testId = 'action-card',
+  actionTestId,
 }: ActionCardProps): ReactElement => {
   const config = severityConfig[severity]
 
@@ -181,7 +187,7 @@ export const ActionCard = ({
       {/* Action */}
       {action && (
         <Box sx={{ paddingLeft: 'calc(20px + 0.85 * 8px)' }}>
-          <ActionButton action={action} trackingEvent={trackingEvent} />
+          <ActionButton action={action} trackingEvent={trackingEvent} testId={actionTestId} />
         </Box>
       )}
     </Paper>

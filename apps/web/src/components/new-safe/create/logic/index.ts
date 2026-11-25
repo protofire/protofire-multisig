@@ -5,15 +5,14 @@ import { type SafeState, cgwApi as safesApi } from '@safe-global/store/gateway/A
 import { cgwApi as relayApi } from '@safe-global/store/gateway/AUTO_GENERATED/relay'
 import { type Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
 import { getStoreInstance } from '@/store'
-import { getReadOnlyProxyFactoryContract } from '@/services/contracts/safeContracts'
 import type { UrlObject } from 'url'
 import { AppRoutes } from '@/config/routes'
 import { SAFE_APPS_EVENTS, trackEvent } from '@/services/analytics'
-import Safe, { predictSafeAddress, SafeProvider } from '@safe-global/protocol-kit'
+import Safe from '@safe-global/protocol-kit'
 import type { PredictedSafeProps } from '@safe-global/protocol-kit'
 
 import { backOff } from 'exponential-backoff'
-import { EMPTY_DATA, ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { EMPTY_DATA, ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 import {
   getCompatibilityFallbackHandlerDeployment,
   getCompatibilityFallbackHandlerDeployments,
@@ -23,12 +22,17 @@ import {
   getSafeSingletonDeployments,
   getSafeToL2SetupDeployments,
 } from '@safe-global/safe-deployments'
+import type { DeploymentFilter, SingletonDeploymentV2 } from '@safe-global/safe-deployments'
 import { ECOSYSTEM_ID_ADDRESS } from '@/config/constants'
 import type { ReplayedSafeProps, UndeployedSafeProps } from '@safe-global/utils/features/counterfactual/store/types'
 import { isPredictedSafeProps } from '@/features/counterfactual/services'
 import {
   getSafeContractDeployment,
   getCanonicalOrFirstAddress,
+  getChainAgnosticAddress,
+  getSafeToL2SetupVersion,
+  isSafeDeploymentsChain,
+  type DeploymentType,
 } from '@safe-global/utils/services/contracts/deployments'
 import {
   Safe__factory,
@@ -37,7 +41,6 @@ import {
 } from '@safe-global/utils/types/contracts'
 import { createWeb3, getRpcServiceUrl } from '@/hooks/wallets/web3'
 import { hasMultiChainCreationFeatures } from '@/features/multichain'
-import { getLatestSafeVersion } from '@safe-global/utils/utils/chains'
 import { isTronChain } from '@/utils/tron'
 import { getUncheckedSigner } from '@/services/tx/tx-sender/sdk'
 import { getRskAddress, isRootstockSupportEnabled } from '@safe-global/utils/utils/rsk-utils'
@@ -118,24 +121,6 @@ export const createNewSafe = async (
   callback(txResponse.hash)
 }
 
-/**
- * Compute the new counterfactual Safe address before it is actually created
- */
-export const computeNewSafeAddress = async (
-  provider: Eip1193Provider | string,
-  props: PredictedSafeProps,
-  chain: Chain,
-): Promise<string> => {
-  const safeProvider = new SafeProvider({ provider })
-
-  return predictSafeAddress({
-    safeProvider,
-    chainId: BigInt(chain.chainId),
-    safeAccountConfig: props.safeAccountConfig,
-    safeDeploymentConfig: props.safeDeploymentConfig,
-  })
-}
-
 export const encodeSafeSetupCall = (safeAccountConfig: ReplayedSafeProps['safeAccountConfig']) => {
   return Safe__factory.createInterface().encodeFunctionData('setup', [
     safeAccountConfig.owners,
@@ -168,14 +153,17 @@ export const estimateSafeCreationGas = async (
   provider: Provider,
   from: string,
   undeployedSafe: UndeployedSafeProps,
-  safeVersion?: SafeVersion,
 ): Promise<bigint> => {
-  const readOnlyProxyFactoryContract = await getReadOnlyProxyFactoryContract(safeVersion ?? getLatestSafeVersion(chain))
-  const encodedSafeCreationTx = encodeSafeCreationTx(undeployedSafe, chain)
+  // Estimate against the factory the creation will actually be sent to (see
+  // activateReplayedSafe/relaySafeCreation) — a version-derived factory can differ
+  // from the replayed creation's factory and deploys different proxy bytecode,
+  // underestimating the gas and making the real transaction run out of gas.
+  const replayedSafeProps = assertNewUndeployedSafeProps(undeployedSafe, chain)
+  const encodedSafeCreationTx = encodeSafeCreationTx(replayedSafeProps, chain)
 
   const gas = await provider.estimateGas({
     from,
-    to: readOnlyProxyFactoryContract.getAddress(),
+    to: replayedSafeProps.factoryAddress,
     data: encodedSafeCreationTx,
   })
 
@@ -270,6 +258,23 @@ export const relaySafeCreation = async (chain: Chain, undeployedSafeProps: Undep
 
 export type UndeployedSafeWithoutSalt = Omit<ReplayedSafeProps, 'saltNonce'>
 
+type DeploymentsGetter = (filter?: DeploymentFilter) => SingletonDeploymentV2 | undefined
+
+/**
+ * Uses the address registered for the chain (e.g. Tron or eip155-only chains). Chains missing from
+ * safe-deployments fall back to the chain-agnostic address, and zk chains skip the registry so the
+ * EraVM flavour is used. A registered chain lacking the version gets no address.
+ */
+const resolveCreationAddress = (
+  getDeployments: DeploymentsGetter,
+  version: string,
+  chain: Chain,
+  deploymentType: DeploymentType,
+): string | undefined =>
+  chain.zk || !isSafeDeploymentsChain(chain.chainId)
+    ? getChainAgnosticAddress(getDeployments({ version }), chain.chainId, deploymentType)
+    : getCanonicalOrFirstAddress(getDeployments({ version, network: chain.chainId }), chain.chainId)
+
 /**
  * Creates a new undeployed Safe without default config:
  *
@@ -284,27 +289,20 @@ export const createNewUndeployedSafeWithoutSalt = (
   },
   chain: Chain,
 ): UndeployedSafeWithoutSalt => {
-  // Create universal deployment Data across chains:
-  const fallbackHandlerDeployments = getCompatibilityFallbackHandlerDeployments({
-    version: safeVersion,
-    network: chain.chainId,
-  })
-  const fallbackHandlerAddress = getCanonicalOrFirstAddress(fallbackHandlerDeployments, chain.chainId)
-  const safeL2Deployments = getSafeL2SingletonDeployments({ version: safeVersion, network: chain.chainId })
-  const safeL2Address = getCanonicalOrFirstAddress(safeL2Deployments, chain.chainId)
+  const deploymentType = chain.zk ? 'zksync' : 'canonical'
+  const resolveAddress = (getDeployments: DeploymentsGetter, version: string = safeVersion) =>
+    resolveCreationAddress(getDeployments, version, chain, deploymentType)
 
-  const safeL1Deployments = getSafeSingletonDeployments({ version: safeVersion, network: chain.chainId })
-  const safeL1Address = getCanonicalOrFirstAddress(safeL1Deployments, chain.chainId)
-
-  const safeFactoryDeployments = getProxyFactoryDeployments({ version: safeVersion, network: chain.chainId })
-  const safeFactoryAddress = getCanonicalOrFirstAddress(safeFactoryDeployments, chain.chainId)
+  const fallbackHandlerAddress = resolveAddress(getCompatibilityFallbackHandlerDeployments)
+  const safeL2Address = resolveAddress(getSafeL2SingletonDeployments)
+  const safeL1Address = resolveAddress(getSafeSingletonDeployments)
+  const safeFactoryAddress = resolveAddress(getProxyFactoryDeployments)
 
   if (!safeL2Address || !safeL1Address || !safeFactoryAddress || !fallbackHandlerAddress) {
     throw new Error('No Safe deployment found')
   }
 
-  const safeToL2SetupDeployments = getSafeToL2SetupDeployments({ version: '1.4.1', network: chain.chainId })
-  const safeToL2SetupAddress = getCanonicalOrFirstAddress(safeToL2SetupDeployments, chain.chainId)
+  const safeToL2SetupAddress = resolveAddress(getSafeToL2SetupDeployments, getSafeToL2SetupVersion(safeVersion))
   const safeToL2SetupInterface = Safe_to_l2_setup__factory.createInterface()
 
   // Only do migration if the chain supports multiChain deployments and has a SafeToL2Setup deployment

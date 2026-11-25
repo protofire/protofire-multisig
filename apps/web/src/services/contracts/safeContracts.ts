@@ -3,16 +3,16 @@ import {
   isCanonicalDeployment,
   getCanonicalMultiSendCallOnlyAddress,
 } from '@safe-global/utils/services/contracts/deployments'
-import { getSafeProvider } from '@/services/tx/tx-sender/sdk'
-import { SafeProvider } from '@safe-global/protocol-kit'
+import { getAndValidateSafeSDK, getSafeProvider } from '@/services/tx/tx-sender/sdk'
 import {
-  getCompatibilityFallbackHandlerContractInstance,
-  getMultiSendCallOnlyContractInstance,
-  getSafeContractInstance,
-  getSafeProxyFactoryContractInstance,
-  getSignMessageLibContractInstance,
-} from '@safe-global/protocol-kit/dist/src/contracts/contractInstances'
-import type SafeBaseContract from '@safe-global/protocol-kit/dist/src/contracts/Safe/SafeBaseContract'
+  SafeProvider,
+  getCompatibilityFallbackHandlerContract,
+  getMultiSendCallOnlyContract,
+  getSafeContract,
+  getSafeProxyFactoryContract,
+  getSignMessageLibContract,
+} from '@safe-global/protocol-kit'
+import type { SafeBaseContract } from '@safe-global/protocol-kit'
 import { type SafeState } from '@safe-global/store/gateway/AUTO_GENERATED/safes'
 import { type Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
 import { getSafeSDK } from '@/hooks/coreSDK/safeCoreSDK'
@@ -20,29 +20,22 @@ import semver from 'semver'
 import { getLatestSafeVersion } from '@safe-global/utils/utils/chains'
 import { _getValidatedGetContractProps } from '@safe-global/utils/services/contracts/safeContracts'
 
-// GnosisSafe
-
 const getGnosisSafeContract = async (safe: SafeState, safeProvider: SafeProvider) => {
-  // For unsupported mastercopies, use the SDK version if available
   let version = safe.version
   if (!version) {
     const safeSDK = getSafeSDK()
     version = safeSDK?.getContractVersion() ?? null
   }
 
-  return getSafeContractInstance(
-    _getValidatedGetContractProps(version, safe.chainId).safeVersion,
+  return getSafeContract({
     safeProvider,
-    safe.address.value,
-  )
+    safeVersion: _getValidatedGetContractProps(version, safe.chainId).safeVersion,
+    customSafeAddress: safe.address.value,
+  })
 }
 
 export const getReadOnlyCurrentGnosisSafeContract = async (safe: SafeState): Promise<SafeBaseContract<any>> => {
-  const safeSDK = getSafeSDK()
-  if (!safeSDK) {
-    throw new Error('Safe SDK not found.')
-  }
-
+  const safeSDK = getAndValidateSafeSDK()
   const safeProvider = safeSDK.getSafeProvider()
 
   return getGnosisSafeContract(safe, safeProvider)
@@ -66,10 +59,12 @@ export const getReadOnlyGnosisSafeContract = async (
   const abiVersion = _getValidatedGetContractProps(version, chain.chainId).safeVersion
   const isL1SafeSingleton = isL1 ?? !_isL2(chain, abiVersion)
 
-  return getSafeContractInstance(abiVersion, safeProvider, undefined, undefined, isL1SafeSingleton)
+  return getSafeContract({
+    safeProvider,
+    safeVersion: abiVersion,
+    isL1SafeSingleton,
+  })
 }
-
-// MultiSend
 
 export const _getMinimumMultiSendCallOnlyVersion = (safeVersion: SafeState['version']) => {
   const INITIAL_CALL_ONLY_VERSION = '1.3.0'
@@ -93,62 +88,50 @@ export const getReadOnlyMultiSendCallOnlyContract = async (
 
   const safeProvider = safeSDK.getSafeProvider()
 
-  // For unsupported mastercopies, use the SDK version if available
   const version = safeVersion ?? safeSDK.getContractVersion()
 
-  // On zkSync, if the Safe uses a canonical (EVM bytecode) mastercopy,
-  // we must use canonical auxiliary contracts because EVM contracts
-  // cannot delegatecall to EraVM contracts.
   let customContractAddress: string | undefined
   if (chainId && implementationAddress && isCanonicalDeployment(implementationAddress, chainId, version)) {
     customContractAddress = getCanonicalMultiSendCallOnlyAddress(version)
   }
 
-  return getMultiSendCallOnlyContractInstance(
-    _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+  return getMultiSendCallOnlyContract({
     safeProvider,
-    customContractAddress,
-  )
+    safeVersion: _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+    customContracts: customContractAddress ? { multiSendCallOnlyAddress: customContractAddress } : undefined,
+  })
 }
-
-// GnosisSafeProxyFactory
 
 export const getReadOnlyProxyFactoryContract = async (safeVersion: SafeState['version'], contractAddress?: string) => {
   const safeProvider = getSafeProvider()
 
-  // For unsupported mastercopies, use the SDK version if available
   let version = safeVersion
   if (!version) {
     const safeSDK = getSafeSDK()
     version = safeSDK?.getContractVersion() ?? null
   }
 
-  return getSafeProxyFactoryContractInstance(
-    _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+  return getSafeProxyFactoryContract({
     safeProvider,
-    contractAddress,
-  )
+    safeVersion: _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+    customContracts: contractAddress ? { safeProxyFactoryAddress: contractAddress } : undefined,
+  })
 }
-
-// Fallback handler
 
 export const getReadOnlyFallbackHandlerContract = async (safeVersion: SafeState['version']) => {
   const safeProvider = getSafeProvider()
 
-  // For unsupported mastercopies, use the SDK version if available
   let version = safeVersion
   if (!version) {
     const safeSDK = getSafeSDK()
     version = safeSDK?.getContractVersion() ?? null
   }
 
-  return getCompatibilityFallbackHandlerContractInstance(
-    _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+  return getCompatibilityFallbackHandlerContract({
     safeProvider,
-  )
+    safeVersion: _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+  })
 }
-
-// Sign messages deployment
 
 export const getReadOnlySignMessageLibContract = async (safeVersion: SafeState['version']) => {
   const safeSDK = getSafeSDK()
@@ -158,11 +141,10 @@ export const getReadOnlySignMessageLibContract = async (safeVersion: SafeState['
 
   const safeProvider = safeSDK.getSafeProvider()
 
-  // For unsupported mastercopies, use the SDK version if available
   const version = safeVersion ?? safeSDK.getContractVersion()
 
-  return getSignMessageLibContractInstance(
-    _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+  return getSignMessageLibContract({
     safeProvider,
-  )
+    safeVersion: _getValidatedGetContractProps(version, (await safeProvider.getChainId()).toString()).safeVersion,
+  })
 }

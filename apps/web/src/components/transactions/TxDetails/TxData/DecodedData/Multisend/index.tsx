@@ -7,11 +7,16 @@ import SingleTxDecoded from '@/components/transactions/TxDetails/TxData/DecodedD
 import { Button, Divider, Stack } from '@mui/material'
 import css from './styles.module.css'
 import classnames from 'classnames'
+import useSafeAddress from '@/hooks/useSafeAddress'
+import useChainId from '@/hooks/useChainId'
+import { multiSendDefaultsToSelf, resolveMultiSendToAddress } from '@safe-global/utils/utils/multiSend'
 
 type MultisendProps = {
   txData?: TransactionData | null
   compact?: boolean
   isExecuted?: boolean
+  /** Safe executing the batch (MultiSend `address(this)`). Defaults to the connected Safe. */
+  executingSafeAddress?: string
 }
 
 export const MultisendActionsHeader = ({
@@ -44,15 +49,23 @@ export const MultisendActionsHeader = ({
   )
 }
 
-const Multisend = ({ txData, compact = false, isExecuted = false }: MultisendProps): ReactElement | null => {
+const Multisend = ({
+  txData,
+  compact = false,
+  isExecuted = false,
+  executingSafeAddress,
+}: MultisendProps): ReactElement | null => {
   const [openMap, setOpenMap] = useState<Record<number, boolean>>()
   const isOpenMapUndefined = openMap == null
+  const connectedSafeAddress = useSafeAddress()
+  const safeAddress = executingSafeAddress || connectedSafeAddress
+  const chainId = useChainId()
+  const multiSendAddress = txData?.to?.value
+  const defaultsToSelf = !!multiSendAddress && multiSendDefaultsToSelf(multiSendAddress, chainId)
 
-  // multiSend method receives one parameter `transactions`
   const multiSendTransactions = txData?.dataDecoded?.parameters?.[0].valueDecoded
 
   useEffect(() => {
-    // Initialise whether each transaction should be expanded or not
     if (isOpenMapUndefined && Array.isArray(multiSendTransactions)) {
       setOpenMap(multiSendTransactions.map(({ operation }) => operation === Operation.DELEGATE))
     }
@@ -70,7 +83,8 @@ const Multisend = ({ txData, compact = false, isExecuted = false }: MultisendPro
 
       <div className={compact ? css.compact : ''}>
         {Array.isArray(multiSendTransactions) &&
-          multiSendTransactions.map(({ dataDecoded, data, value, to, operation }, index) => {
+          multiSendTransactions.map(({ dataDecoded, data, value, to: rawTo, operation }, index) => {
+            const to = defaultsToSelf ? resolveMultiSendToAddress(rawTo, safeAddress) : rawTo
             const onChange: AccordionProps['onChange'] = (_, expanded) => {
               setOpenMap((prev) => ({
                 ...prev,

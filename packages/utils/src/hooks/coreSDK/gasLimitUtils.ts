@@ -1,14 +1,14 @@
-import { SafeProvider } from '@safe-global/protocol-kit'
+import { SafeProvider, estimateTxBaseGas, getCompatibilityFallbackHandlerContract } from '@safe-global/protocol-kit'
 import type Safe from '@safe-global/protocol-kit'
 import type { SafeTransaction } from '@safe-global/types-kit'
-import { estimateTxBaseGas } from '@safe-global/protocol-kit/dist/src/utils/transactions/gas'
-import {
-  getCompatibilityFallbackHandlerContract,
-  getSimulateTxAccessorContract,
-} from '@safe-global/protocol-kit/dist/src/contracts/safeDeploymentContracts'
-import { type JsonRpcProvider } from 'ethers'
+import { getSimulateTxAccessorAddress } from '../../services/contracts/deployments'
+import { Interface, type JsonRpcProvider } from 'ethers'
 import { encodeSignatures } from '../../services/encodeSignatures'
 import chains from '../../config/chains'
+
+const SIMULATE_TX_ACCESSOR_ABI = [
+  'function simulate(address to, uint256 value, bytes data, uint8 operation) returns (uint256 estimate, bool success, bytes returnData)',
+]
 
 export const getEncodedSafeTx = (
   safeSDK: Safe,
@@ -44,31 +44,6 @@ export const incrementByGasMultiplier = (value: bigint, multiplier: number) => {
   return (value * BigInt(100 * multiplier)) / BigInt(100)
 }
 
-/**
- * Estimates the gas limit for a transaction that will be executed on the zkSync network.
- *
- *  The rpc call for estimateGas is failing for the zkSync network, when the from address
- *  is a Safe. Quote from this discussion:
- *  https://github.com/zkSync-Community-Hub/zksync-developers/discussions/144
- *  ======================
- *  zkSync has native account abstraction and, under the hood, all accounts are a smart
- *  contract account. Even EOA use the DefaultAccount smart contract. All smart contract
- *  accounts on zkSync must be deployed using the createAccount or create2Account
- *  methods of the ContractDeployer system contract.
- *
- * When processing a transaction, the protocol checks the code of the from account and,
- * in this case, as Safe accounts are not deployed as native accounts on zkSync
- * (via createAccount or create2Account), it fails with the error above.
- * ======================
- *
- * We do some "magic" here by simulating the transaction on the SafeProxy contract
- *
- * @param web3
- * @param safeSDK
- * @param safeTx
- * @param chainId
- * @param safeAddress
- */
 export const getGasLimitForZkSync = async (
   web3: JsonRpcProvider,
   safeSDK: Safe,
@@ -76,8 +51,6 @@ export const getGasLimitForZkSync = async (
   chainId: string,
   safeAddress: string,
 ) => {
-  // use a random EOA address as the from address
-  // https://github.com/zkSync-Community-Hub/zksync-developers/discussions/144
   const fakeEOAFromAddress = '0x330d9F4906EDA1f73f668660d1946bea71f48827'
   const customContracts = safeSDK.getContractManager().contractNetworks?.[chainId]
   const safeVersion = safeSDK.getContractVersion()
@@ -88,23 +61,22 @@ export const getGasLimitForZkSync = async (
     customContracts,
   })
 
-  const simulateTxAccessorContract = await getSimulateTxAccessorContract({
-    safeProvider,
-    safeVersion,
-    customContracts,
-  })
+  const simulateTxAccessorAddress =
+    customContracts?.simulateTxAccessorAddress ??
+    getSimulateTxAccessorAddress(chainId, safeVersion, fallbackHandlerContract.contractAddress)
+  if (!simulateTxAccessorAddress) throw new Error('SimulateTxAccessor deployment not found')
+  const simulateTxAccessorIface = new Interface(SIMULATE_TX_ACCESSOR_ABI)
 
-  // 2. Add a simulate call to the predicted SafeProxy as second transaction
-  const transactionDataToEstimate: string = simulateTxAccessorContract.encode('simulate', [
+  const transactionDataToEstimate: string = simulateTxAccessorIface.encodeFunctionData('simulate', [
     safeTx.data.to,
-    // @ts-ignore
+    // @ts-ignore value type mismatch
     safeTx.data.value,
     safeTx.data.data as `0x${string}`,
     safeTx.data.operation,
   ])
 
   const safeFunctionToEstimate: string = fallbackHandlerContract.encode('simulate', [
-    simulateTxAccessorContract.getAddress(),
+    simulateTxAccessorAddress as `0x${string}`,
     transactionDataToEstimate as `0x${string}`,
   ])
 
@@ -115,7 +87,6 @@ export const getGasLimitForZkSync = async (
     data: safeFunctionToEstimate,
   })
 
-  // The estimateTxBaseGas function seems to estimate too low for zkSync
   const baseGas = incrementByGasMultiplier(
     BigInt(await estimateTxBaseGas(safeSDK, safeTx)),
     GasMultipliers[chains.zksync],

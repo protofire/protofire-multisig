@@ -2,6 +2,8 @@ import { renderHook } from '@/tests//test-utils'
 import useSafeNotifications from '../../hooks/useSafeNotifications'
 import useSafeInfo from '../../hooks/useSafeInfo'
 import { showNotification } from '@/store/notificationsSlice'
+import { useCurrentChain } from '@/hooks/useChains'
+import { chainBuilder } from '@/tests/builders/chains'
 
 // mock showNotification
 jest.mock('@/store/notificationsSlice', () => {
@@ -28,9 +30,16 @@ jest.mock('next/router', () => ({
   })),
 }))
 
+jest.mock('@/hooks/useChains', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ configs: [] })),
+  useCurrentChain: jest.fn(),
+}))
+
 describe('useSafeNotifications', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    ;(useCurrentChain as jest.Mock).mockReturnValue(undefined)
   })
 
   describe('Safe upgrade', () => {
@@ -53,14 +62,14 @@ describe('useSafeNotifications', () => {
       expect(result.current).toBeUndefined()
       expect(showNotification).toHaveBeenCalledWith({
         variant: 'warning',
-        message: `Your Safe Account version 1.1.1 is out of date. Please update it.`,
+        message: `Your Safe account version 1.1.1 is out of date. Please update it.`,
         groupKey: 'safe-outdated-version',
         link: {
           href: {
             pathname: '/settings/setup',
             query: { safe: 'eth:0x123' },
           },
-          title: 'Update Safe Account',
+          title: 'Update Safe account',
         },
         onClose: expect.anything(),
       })
@@ -85,7 +94,7 @@ describe('useSafeNotifications', () => {
       expect(result.current).toBeUndefined()
       expect(showNotification).toHaveBeenCalledWith({
         variant: 'warning',
-        message: `Safe Account version 0.0.1 is not supported by this web app anymore. You can update your Safe Account via the CLI.`,
+        message: `Safe account version 0.0.1 is not supported by this web app anymore. You can update your Safe account via the CLI.`,
         groupKey: 'safe-outdated-version',
         link: {
           href: 'https://github.com/5afe/safe-cli',
@@ -111,6 +120,47 @@ describe('useSafeNotifications', () => {
       // check that the notification was shown
       expect(result.current).toBeUndefined()
       expect(showNotification).not.toHaveBeenCalled()
+    })
+
+    it('should not show a notification for a non-critical outdated version (>= 1.3.0)', () => {
+      ;(useSafeInfo as jest.Mock).mockReturnValue({
+        safe: {
+          implementation: { value: '0x234' },
+          implementationVersionState: 'OUTDATED',
+          version: '1.3.0',
+          address: { value: '0x123' },
+          chainId: '1',
+        },
+        safeAddress: '0x123',
+      })
+
+      const { result } = renderHook(() => useSafeNotifications())
+
+      expect(result.current).toBeUndefined()
+      expect(showNotification).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['1.1.1', false],
+      ['1.3.0', true],
+    ])('uses the chain-recommended version %s as the update target', (recommendedMasterCopyVersion, notified) => {
+      ;(useCurrentChain as jest.Mock).mockReturnValue(
+        chainBuilder().with({ chainId: '1', recommendedMasterCopyVersion }).build(),
+      )
+      ;(useSafeInfo as jest.Mock).mockReturnValue({
+        safe: {
+          implementation: { value: '0x234' },
+          implementationVersionState: 'OUTDATED',
+          version: '1.1.1',
+          address: { value: '0x123' },
+          chainId: '1',
+        },
+        safeAddress: '0x123',
+      })
+
+      renderHook(() => useSafeNotifications())
+
+      expect(showNotification).toHaveBeenCalledTimes(notified ? 1 : 0)
     })
   })
 })

@@ -111,4 +111,48 @@ describe('Container', () => {
     expect(container.queryAllByText('Unknown contract')).toHaveLength(2)
     expect(container.queryByText(unknownTargetWarningText)).toBeVisible()
   })
+
+  describe('ERC-1271 owners warning', () => {
+    const buildMigrationTxData = (version: string): TransactionData => ({
+      operation: 1,
+      to: { value: getSafeMigrationDeployment({ version })?.defaultAddress! },
+      trustedDelegateCallTarget: true,
+      value: '0',
+      hexData: Safe_migration__factory.createInterface().encodeFunctionData('migrateSingleton'),
+    })
+
+    const renderUpdate = (version: string, eip1271IncompatibleOwners?: string[]) => {
+      const safe = extendedSafeInfoBuilder().with({ version: '1.3.0' }).build()
+      return render(
+        <UpdateSafe
+          txData={buildMigrationTxData(version)}
+          safeInfo={{ safe, safeAddress: safe.address.value, safeLoaded: true, safeLoading: false }}
+          queueSize=""
+          chain={chain}
+          eip1271IncompatibleOwners={eip1271IncompatibleOwners}
+        />,
+      )
+    }
+
+    it('lists contract owners without the updated ERC-1271 interface when updating to 1.5.0', () => {
+      const owner = faker.finance.ethereumAddress()
+      const container = renderUpdate('1.5.0', [owner])
+
+      expect(container.queryByText('New version: 1.5.0')).toBeVisible()
+      expect(container.getByTestId('eip1271-owners-warning')).toBeVisible()
+      expect(container.getByText('Some owners may not be able to sign after this update')).toBeVisible()
+    })
+
+    it('does not warn when no owner is affected', () => {
+      expect(renderUpdate('1.5.0', []).queryByTestId('eip1271-owners-warning')).toBeNull()
+      expect(renderUpdate('1.5.0').queryByTestId('eip1271-owners-warning')).toBeNull()
+    })
+
+    it('does not warn when updating to a version that still accepts legacy signatures', () => {
+      const container = renderUpdate('1.4.1', [faker.finance.ethereumAddress()])
+
+      expect(container.queryByText('New version: 1.4.1')).toBeVisible()
+      expect(container.queryByTestId('eip1271-owners-warning')).toBeNull()
+    })
+  })
 })

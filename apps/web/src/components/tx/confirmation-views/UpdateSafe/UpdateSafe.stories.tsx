@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { Paper } from '@mui/material'
 import { StoreDecorator } from '@/stories/storeDecorator'
 import { _UpdateSafe } from './index'
-import { mockUpdateSafeTxData, mockUnknownContractTxData } from './mockData'
+import { mockUpdateSafeTxData, mockUnknownContractTxData, mockMigrateTo150TxData } from './mockData'
 import { faker } from '@faker-js/faker'
 
 // Seed faker for deterministic visual regression tests
@@ -123,5 +123,15 @@ export const UnknownContract: Story = {
     queueSize: '0',
     chain: mockChain,
     txData: mockUnknownContractTxData,
+  },
+}
+
+export const WithIncompatibleContractOwners: Story = {
+  args: {
+    safeInfo: mockSafeInfo,
+    queueSize: '0',
+    chain: mockChain,
+    txData: mockMigrateTo150TxData,
+    eip1271IncompatibleOwners: [faker.finance.ethereumAddress()],
   },
 }

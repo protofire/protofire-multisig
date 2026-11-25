@@ -1,4 +1,4 @@
-import { ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 import type { Balance, Balances } from '@safe-global/store/gateway/AUTO_GENERATED/balances'
 import type { AppBalance, Portfolio } from '@safe-global/store/gateway/AUTO_GENERATED/portfolios'
 import type { NativeCurrency } from '@safe-global/store/gateway/AUTO_GENERATED/chains'

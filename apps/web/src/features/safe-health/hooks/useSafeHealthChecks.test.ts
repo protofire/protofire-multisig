@@ -21,6 +21,8 @@ import { useSafeHealthChecks } from './useSafeHealthChecks'
 jest.mock('@/hooks/useSafeInfo')
 jest.mock('@/hooks/useChains', () => ({ useCurrentChain: jest.fn() }))
 jest.mock('@/hooks/useHasUntrustedFallbackHandler', () => ({ useHasUntrustedFallbackHandler: jest.fn() }))
+// Cuts the useChainId -> wallet -> multichain -> useMasterCopies import cycle that breaks requireActual below
+jest.mock('@/hooks/useChainId', () => ({ __esModule: true, default: jest.fn() }))
 jest.mock('@/hooks/useMasterCopies', () => ({
   ...jest.requireActual('@/hooks/useMasterCopies'),
   useMasterCopies: jest.fn(),

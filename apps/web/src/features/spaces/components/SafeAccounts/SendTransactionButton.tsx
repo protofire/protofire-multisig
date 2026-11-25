@@ -6,31 +6,23 @@ import ArrowOutwardIcon from '@/public/images/transactions/outgoing.svg'
 import css from './styles.module.css'
 import { TxModalContext } from '@/components/tx-flow'
 import { TokenTransferFlow } from '@/components/tx-flow/flows'
-import { networks } from '@safe-global/protocol-kit/dist/src/utils/eip-3770/config'
 import type { SafeOverview } from '@safe-global/store/gateway/AUTO_GENERATED/safes'
 import useWallet from '@/hooks/wallets/useWallet'
 import { isOwner } from '@/utils/transaction-guards'
 import { SPACE_EVENTS } from '@/services/analytics/events/spaces'
 import { trackEvent } from '@/services/analytics'
 import { gtmSetSafeAddress } from '@/services/analytics/gtm'
-
-type Chains = Record<string, string>
-
-const chains = networks.reduce<Chains>((result, { shortName, chainId }) => {
-  result[chainId.toString()] = shortName.toString()
-  return result
-}, {})
+import { useChain } from '@/hooks/useChains'
 
 const SendTransactionButton = ({ safe }: { safe: SafeOverview }) => {
   const router = useRouter()
   const wallet = useWallet()
   const canSend = isOwner(safe.owners as AddressInfo[], wallet?.address)
+  const shortname = useChain(safe.chainId)?.shortName
 
   const { setTxFlow } = useContext(TxModalContext)
 
-  const setActiveSafe = async () => {
-    const shortname = chains[safe.chainId]
-
+  const setActiveSafe = async (shortname: string) => {
     await router.replace({
       pathname: router.pathname,
       query: {
@@ -53,7 +45,9 @@ const SendTransactionButton = ({ safe }: { safe: SafeOverview }) => {
   }
 
   const onNewTxClick = async () => {
-    await setActiveSafe()
+    if (!shortname) return
+
+    await setActiveSafe(shortname)
     // We have to set it explicitly otherwise its missing in the trackEvent below
     gtmSetSafeAddress(safe.address.value)
     trackEvent(SPACE_EVENTS.CREATE_SPACE_TX)

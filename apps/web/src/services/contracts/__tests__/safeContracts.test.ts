@@ -6,11 +6,7 @@ import * as contracts from '../safeContracts'
 import { chainBuilder } from '@/tests/builders/chains'
 import { ImplementationVersionState } from '@safe-global/store/gateway/types'
 import { _getMinimumMultiSendCallOnlyVersion } from '../safeContracts'
-import {
-  isValidMasterCopy,
-  _getValidatedGetContractProps,
-  isMigrationToL2Possible,
-} from '@safe-global/utils/services/contracts/safeContracts'
+import { isValidMasterCopy, _getValidatedGetContractProps } from '@safe-global/utils/services/contracts/safeContracts'
 import { safeInfoBuilder } from '@/tests/builders/safe'
 
 describe('safeContracts', () => {
@@ -56,18 +52,19 @@ describe('safeContracts', () => {
       expect(_getValidatedGetContractProps('1.3.0', chainId)).toEqual({ safeVersion: '1.3.0' })
     })
 
-    it.each(['1', '137', '3448148188', undefined])('does not broaden supported EVM versions on %s', (chainId) => {
-      expect(() => _getValidatedGetContractProps('1.5.0', chainId)).toThrow('1.5.0 is not a valid Safe Account version')
+    it.each(['1', '137', '3448148188', undefined])('keeps the deployed 1.5.0 ABI outside Tron on %s', (chainId) => {
+      expect(_getValidatedGetContractProps('1.5.0', chainId)).toEqual({ safeVersion: '1.5.0' })
+      expect(() => _getValidatedGetContractProps('1.6.0', chainId)).toThrow('1.6.0 is not a valid Safe account version')
     })
 
     it('should throw if the Safe version is invalid', () => {
-      expect(() => _getValidatedGetContractProps('1.3.1')).toThrow('1.3.1 is not a valid Safe Account version')
+      expect(() => _getValidatedGetContractProps('1.3.1')).toThrow('1.3.1 is not a valid Safe account version')
 
-      expect(() => _getValidatedGetContractProps('1.4.0')).toThrow('1.4.0 is not a valid Safe Account version')
+      expect(() => _getValidatedGetContractProps('1.4.0')).toThrow('1.4.0 is not a valid Safe account version')
 
-      expect(() => _getValidatedGetContractProps('0.0.1')).toThrow('0.0.1 is not a valid Safe Account version')
+      expect(() => _getValidatedGetContractProps('0.0.1')).toThrow('0.0.1 is not a valid Safe account version')
 
-      expect(() => _getValidatedGetContractProps('')).toThrow(' is not a valid Safe Account version')
+      expect(() => _getValidatedGetContractProps('')).toThrow(' is not a valid Safe account version')
     })
   })
 
@@ -82,20 +79,6 @@ describe('safeContracts', () => {
 
     it('should return the Safe version if the Safe version is higher than the initial version', () => {
       expect(_getMinimumMultiSendCallOnlyVersion('1.4.1')).toBe('1.4.1')
-    })
-  })
-
-  describe('isMigrationToL2Possible', () => {
-    it('should not be possible to migrate Safes on chains without migration lib', () => {
-      expect(isMigrationToL2Possible(safeInfoBuilder().with({ nonce: 0, chainId: '69420' }).build())).toBeFalsy()
-    })
-
-    it('should not be possible to migrate Safes with nonce > 0', () => {
-      expect(isMigrationToL2Possible(safeInfoBuilder().with({ nonce: 2, chainId: '10' }).build())).toBeFalsy()
-    })
-
-    it('should be possible to migrate Safes with nonce 0 on chains with migration lib', () => {
-      expect(isMigrationToL2Possible(safeInfoBuilder().with({ nonce: 0, chainId: '10' }).build())).toBeTruthy()
     })
   })
 })

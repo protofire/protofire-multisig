@@ -11,12 +11,16 @@ import { getCanonicalMultiSendContractNetworks } from '@safe-global/utils/hooks/
 import type { SafeCoreSDKProps } from '@safe-global/utils/hooks/coreSDK/types'
 import { keccak256 } from 'ethers'
 import {
+  getDeploymentTypeForMasterCopy,
   getL2MasterCopyVersionByCodeHash,
+  isChainAgnosticVersion,
   isL2MasterCopyCodeHash,
+  isOfficialMasterCopy,
+  resolveChainAgnosticContractAddresses,
 } from '@safe-global/utils/services/contracts/deployments'
 import { logError, Errors } from '@/services/exceptions'
+import { isTronChain } from '@/utils/tron-chains'
 
-// Safe Core SDK
 export const initSafeSDK = async ({
   provider,
   chainId,
@@ -25,6 +29,8 @@ export const initSafeSDK = async ({
   implementationVersionState,
   implementation,
   undeployedSafe,
+  isL2Chain,
+  isZkChain,
 }: SafeCoreSDKProps): Promise<Safe | undefined> => {
   const providerNetwork = (await provider.getNetwork()).chainId
   if (providerNetwork !== BigInt(chainId)) {
@@ -37,18 +43,38 @@ export const initSafeSDK = async ({
   )!
   let isL1SafeSingleton = chainId === chains.eth
   let contractNetworks: ContractNetworksConfig | undefined
+  let hasChainAgnosticAddresses = false
+  // Tron only has its own registered deployments, the chain-agnostic addresses are not deployed there
+  const canUseChainAgnosticAddresses = !isTronChain(chainId)
 
-  // If it is an official deployment we should still initiate the safeSDK
+  if (isChainAgnosticVersion(safeVersion) && isL2Chain !== undefined && canUseChainAgnosticAddresses) {
+    const { deploymentType, isL1 } = getDeploymentTypeForMasterCopy(implementation, safeVersion, {
+      deploymentType: isZkChain ? 'zksync' : 'canonical',
+      isL1: !isL2Chain,
+    })
+    const resolved = resolveChainAgnosticContractAddresses(chainId, safeVersion, !isL1, deploymentType)
+
+    if (resolved) {
+      contractNetworks = { [chainId]: resolved }
+      isL1SafeSingleton = isL1
+      hasChainAgnosticAddresses = true
+    }
+  }
+
   if (!isValidMasterCopy(implementationVersionState)) {
     const masterCopy = implementation
 
     const safeL1Deployment = getSafeSingletonDeployments({ network: chainId, version: safeVersion })
     const safeL2Deployment = getSafeL2SingletonDeployments({ network: chainId, version: safeVersion })
 
-    isL1SafeSingleton = isInDeployments(masterCopy, safeL1Deployment?.networkAddresses[chainId])
+    const isL1Deployment = isInDeployments(masterCopy, safeL1Deployment?.networkAddresses[chainId])
     const isL2SafeMasterCopy = isInDeployments(masterCopy, safeL2Deployment?.networkAddresses[chainId])
 
-    if (!isL1SafeSingleton && !isL2SafeMasterCopy) {
+    if (isL1Deployment) {
+      isL1SafeSingleton = true
+    } else if (isL2SafeMasterCopy) {
+      isL1SafeSingleton = false
+    } else if (!(hasChainAgnosticAddresses && isOfficialMasterCopy(masterCopy, safeVersion))) {
       try {
         const code = await provider.getCode(masterCopy)
 
@@ -72,9 +98,12 @@ export const initSafeSDK = async ({
           return
         }
 
-        // Use the custom mastercopy address with the SDK
+        const baseAddresses = canUseChainAgnosticAddresses
+          ? resolveChainAgnosticContractAddresses(chainId, upgradeableVersion, true, isZkChain ? 'zksync' : 'canonical')
+          : undefined
         contractNetworks = {
           [chainId]: {
+            ...baseAddresses,
             safeSingletonAddress: masterCopy,
           },
         }
@@ -86,22 +115,21 @@ export const initSafeSDK = async ({
         return
       }
     }
-
-    if (isL2SafeMasterCopy) {
-      isL1SafeSingleton = false
-    }
   }
-  // Legacy Safe contracts
+
   if (isLegacyVersion(safeVersion)) {
     isL1SafeSingleton = true
   }
 
-  contractNetworks = getCanonicalMultiSendContractNetworks({
-    implementationAddress: implementation,
-    chainId,
-    safeVersion,
-    contractNetworks,
-  })
+  // Chain-agnostic addresses already carry the MultiSend contracts matching the master copy flavour
+  if (!hasChainAgnosticAddresses) {
+    contractNetworks = getCanonicalMultiSendContractNetworks({
+      implementationAddress: implementation,
+      chainId,
+      safeVersion,
+      contractNetworks,
+    })
+  }
 
   // Safe.init accepts a string URL (not FetchRequest). Use the plain RPC URL.
   // The API key header is only needed for ethers JsonRpcProvider (createWeb3ReadOnly),
@@ -117,7 +145,6 @@ export const initSafeSDK = async ({
         predictedSafe: undeployedSafe.props,
       })
     }
-    // We cannot initialize a Core SDK for replayed Safes yet.
     return
   }
 

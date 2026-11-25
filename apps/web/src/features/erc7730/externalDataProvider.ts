@@ -6,7 +6,7 @@ import type {
   TokenResult,
 } from '@ethereum-sourcify/clear-signing'
 import type { EntityState } from '@reduxjs/toolkit'
-import { ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 import { useGetChainsConfigQuery } from '@safe-global/store/gateway'
 import type { Balance } from '@safe-global/store/gateway/AUTO_GENERATED/balances'
 import type { Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'

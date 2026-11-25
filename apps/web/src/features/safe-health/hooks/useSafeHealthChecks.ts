@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { SAFE_FEATURES } from '@safe-global/protocol-kit/dist/src/utils/safeVersions'
+import { SafeFeature } from '@safe-global/protocol-kit'
 import { ImplementationVersionState } from '@safe-global/store/gateway/types'
 import { sameAddress } from '@safe-global/utils/utils/addresses'
 import { getLatestSafeVersion, isNonCriticalUpdate } from '@safe-global/utils/utils/chains'
@@ -47,7 +47,7 @@ export const useSafeHealthChecks = (): { checks: HealthCheck[]; hideVersionOnHom
       getOwnersCheck(safe.owners.length, safe.threshold),
       getVersionCheck(safe.version, getLatestSafeVersion(chain), !!chain, isCircles, safe.implementationVersionState),
       getModulesCheck(safe.modules, recoveryUsable && recoveryLoading ? undefined : recoveryAddresses),
-      getGuardCheck(safe.guard, hasSafeFeature(SAFE_FEATURES.SAFE_TX_GUARDS, safe.version)),
+      getGuardCheck(safe.guard, hasSafeFeature(SafeFeature.SAFE_TX_GUARDS, safe.version)),
       getFallbackHandlerCheck(
         safe.version,
         safe.fallbackHandler,

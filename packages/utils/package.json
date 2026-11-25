@@ -32,9 +32,10 @@
     "ts-node": "^10.9.2"
   },
   "peerDependencies": {
-    "@safe-global/protocol-kit": "^5.x",
+    "@safe-global/protocol-kit": "^8.0.8",
+    "@safe-global/safe-deployments": "^1.37.64",
     "@safe-global/store": "*",
-    "@safe-global/types-kit": "^1.x",
+    "@safe-global/types-kit": "^4.0.1",
     "ethers": "^6.x",
     "react-redux": "^9.1.2"
   }

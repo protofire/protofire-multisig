@@ -6,7 +6,7 @@ import { multicall } from '@safe-global/utils/utils/multicall'
 import { ERC20__factory } from '@safe-global/utils/types/contracts'
 import type { SafeTransaction } from '@safe-global/types-kit'
 import { useWeb3ReadOnly } from '@/hooks/wallets/web3'
-import { decodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { decodeMultiSendData } from '@safe-global/protocol-kit'
 import { isMultiSendCalldata } from '@/utils/transaction-calldata'
 import { fetchFeePreview, getEstimatedFee, isNativeGasToken, type GasToken } from '@/services/tx/gasTokenFee'
 

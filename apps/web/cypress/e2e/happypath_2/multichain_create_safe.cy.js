@@ -22,7 +22,7 @@ describe('Happy path Multichain safe creation tests', { defaultCommandTimeout: 6
     createwallet.startCreateSafeFlow(signer)
   })
 
-  it('Verify that L2 safe created during multichain safe creation has 1.4.1 L2 contract after deployment', () => {
+  it('Verify that L2 safe created during multichain safe creation has an L2 contract after deployment', () => {
     createwallet.clickOnNetwrokRemoveIcon()
     createwallet.selectMultiNetwork(1, constants.networks.sepolia.toLowerCase())
     createwallet.selectMultiNetwork(1, constants.networks.ethereum.toLowerCase())
@@ -40,7 +40,7 @@ describe('Happy path Multichain safe creation tests', { defaultCommandTimeout: 6
       createwallet.clickOnFinalActivateAccountBtn()
       createwallet.clickOnLetsGoBtn()
       cy.visit(constants.setupUrl + safe)
-      main.verifyValuesExist(navigation.setupSection, [constants.safeContractVersions.v1_4_1_L2])
+      main.verifyValuesExist(navigation.setupSection, [constants.safeContractVersions.l2])
     })
   })
 })

@@ -1,3 +1,4 @@
+import { getEip3770NetworkPrefixFromChainId, getChainIdFromEip3770NetworkPrefix } from '@safe-global/protocol-kit'
 import { getExplorerLink } from '@safe-global/utils/utils/gateway'
 import type { SafeVersion } from '@safe-global/types-kit'
 import { getSafeSingletonDeployment } from '@safe-global/safe-deployments'
@@ -94,25 +95,46 @@ export const getBlockExplorerLink = (
     return getExplorerLink(hash, chain.blockExplorerUriTemplate)
   }
 }
-/** This version is used if a network does not have the LATEST_SAFE_VERSION deployed yet */
-const FALLBACK_SAFE_VERSION = '1.3.0' as const
+// The Tron 1.5.0 fork is operated through the 1.4.1 SDK ABI and deployments (see getSafeAbiVersion)
+const TRON_SAFE_VERSION = '1.4.1' as const
+
 export const getLatestSafeVersion = (
   chain: Pick<Chain, 'recommendedMasterCopyVersion' | 'chainId'> | undefined,
 ): SafeVersion => {
-  const latestSafeVersion = chain?.recommendedMasterCopyVersion || LATEST_SAFE_VERSION
+  if (chain && isTronChain(chain.chainId)) return TRON_SAFE_VERSION
 
-  // Without version filter it will always return the LATEST_SAFE_VERSION constant to avoid automatically updating to the newest version if the deployments change
-  const latestDeploymentVersion = (getSafeSingletonDeployment({ network: chain?.chainId, released: true })?.version ??
-    FALLBACK_SAFE_VERSION) as SafeVersion
+  const recommendedVersion = chain?.recommendedMasterCopyVersion || LATEST_SAFE_VERSION
 
-  // The version needs to be smaller or equal to the
-  if (semverSatisfies(latestDeploymentVersion, `<=${latestSafeVersion}`)) {
-    return latestDeploymentVersion
-  } else {
-    return latestSafeVersion as SafeVersion
+  // For chains registered in safe-deployments, cap at the latest deployed version
+  // to avoid using a version that isn't actually deployed on-chain yet.
+  const deployedVersion = getSafeSingletonDeployment({ network: chain?.chainId, released: true })?.version
+
+  if (deployedVersion) {
+    return (
+      semverSatisfies(deployedVersion, `<=${recommendedVersion}`) ? deployedVersion : recommendedVersion
+    ) as SafeVersion
   }
+
+  // For chains not in safe-deployments, trust the CGW's recommended version directly
+  return recommendedVersion as SafeVersion
 }
 
 export const isNonCriticalUpdate = (version?: string | null) => {
   return version && semverSatisfies(version, `>= ${MIN_SAFE_VERSION}`)
+}
+
+export const getEip3770ShortName = (chainId: string | bigint): string | undefined => {
+  try {
+    return getEip3770NetworkPrefixFromChainId(BigInt(chainId))
+  } catch {
+    return undefined
+  }
+}
+
+export const getEip3770ChainId = (shortName: string): string | undefined => {
+  try {
+    return getChainIdFromEip3770NetworkPrefix(shortName).toString()
+  } catch {
+    return undefined
+  }
 }

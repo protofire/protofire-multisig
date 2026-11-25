@@ -1,5 +1,5 @@
-import { JsonRpcProvider } from 'ethers'
-import { EMPTY_DATA, ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { JsonRpcProvider, toBeHex } from 'ethers'
+import { EMPTY_DATA, ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 import * as web3 from '@/hooks/wallets/web3'
 import Safe from '@safe-global/protocol-kit'
 import {
@@ -7,28 +7,38 @@ import {
   getRedirect,
   createNewSafe,
   createNewUndeployedSafeWithoutSalt,
+  estimateSafeCreationGas,
 } from '@/components/new-safe/create/logic/index'
 import { activateReplayedSafe } from '@/features/counterfactual/services'
-import { toBeHex } from 'ethers'
 import { chainBuilder } from '@/tests/builders/chains'
 import { type ReplayedSafeProps } from '@safe-global/utils/features/counterfactual/store/types'
 import { faker } from '@faker-js/faker'
 import { ECOSYSTEM_ID_ADDRESS } from '@/config/constants'
 import {
+  getCompatibilityFallbackHandlerDeployments,
   getFallbackHandlerDeployment,
   getProxyFactoryDeployment,
+  getProxyFactoryDeployments,
   getSafeL2SingletonDeployment,
+  getSafeL2SingletonDeployments,
   getSafeSingletonDeployment,
   getSafeToL2SetupDeployment,
 } from '@safe-global/safe-deployments'
+import type { SafeVersion } from '@safe-global/types-kit'
+import { sameAddress } from '@safe-global/utils/utils/addresses'
 import { Safe_to_l2_setup__factory } from '@safe-global/utils/types/contracts'
 import { FEATURES, getLatestSafeVersion } from '@safe-global/utils/utils/chains'
-import * as safeDeployments from '@safe-global/safe-deployments'
 import type { SingletonDeploymentV2 } from '@safe-global/safe-deployments'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/tests/server'
 import { GATEWAY_URL } from '@/config/gateway'
 import { fail } from 'assert'
+import type * as SafeDeploymentsModule from '@safe-global/safe-deployments'
+
+const safeDeploymentHandlers = jest.requireActual('@safe-global/safe-deployments/dist/handler') as Pick<
+  typeof SafeDeploymentsModule,
+  'getCompatibilityFallbackHandlerDeployments'
+>
 
 const provider = new JsonRpcProvider(undefined, { name: 'ethereum', chainId: 1 })
 
@@ -136,6 +146,48 @@ describe('create/logic', () => {
       }
     })
   })
+  describe('estimateSafeCreationGas', () => {
+    it('estimates against the factory of the replayed creation, not the version-derived one', async () => {
+      // A replayed creation whose factory differs from the safeVersion's canonical
+      // factory (e.g. a 1.5.0 Safe created through the 1.4.1 SafeProxyFactory) —
+      // estimating against the wrong factory deploys different proxy bytecode and
+      // underestimates the gas, making the real activation run out of gas.
+      const replayedProps: ReplayedSafeProps = {
+        factoryAddress: getProxyFactoryDeployment({ version: '1.4.1', network: '1' })?.defaultAddress!,
+        masterCopy: getSafeL2SingletonDeployment({ version: '1.5.0', network: '1' })?.defaultAddress!,
+        saltNonce: '0',
+        safeVersion: '1.5.0',
+        safeAccountConfig: {
+          owners: [faker.finance.ethereumAddress()],
+          threshold: 1,
+          to: ZERO_ADDRESS,
+          data: EMPTY_DATA,
+          fallbackHandler: faker.finance.ethereumAddress(),
+          paymentReceiver: ZERO_ADDRESS,
+        },
+      }
+      const estimatedGas = faker.number.bigInt()
+      const estimateGas = jest.fn().mockResolvedValue(estimatedGas)
+      const provider = { estimateGas } as unknown as JsonRpcProvider
+      const from = faker.finance.ethereumAddress()
+
+      const gas = await estimateSafeCreationGas(
+        chainBuilder().with({ chainId: '1' }).build(),
+        provider,
+        from,
+        replayedProps,
+      )
+
+      expect(estimateGas).toHaveBeenCalledWith(
+        expect.objectContaining({
+          from,
+          to: replayedProps.factoryAddress,
+        }),
+      )
+      expect(gas).toBe(estimatedGas)
+    })
+  })
+
   describe('getRedirect', () => {
     it("should redirect to home for any redirect that doesn't start with /apps", () => {
       const expected = {
@@ -160,17 +212,20 @@ describe('create/logic', () => {
   })
 
   describe('createNewUndeployedSafeWithoutSalt', () => {
-    it('should throw errors if no deployments are found', () => {
-      expect(() =>
-        createNewUndeployedSafeWithoutSalt(
-          '1.4.1',
-          {
-            owners: [faker.finance.ethereumAddress()],
-            threshold: 1,
-          },
-          chainBuilder().with({ chainId: 'NON_EXISTING' }).build(),
-        ),
-      ).toThrowError(new Error('No Safe deployment found'))
+    it('should resolve addresses chain-agnostically for unregistered chains', () => {
+      const result = createNewUndeployedSafeWithoutSalt(
+        '1.4.1',
+        {
+          owners: [faker.finance.ethereumAddress()],
+          threshold: 1,
+        },
+        chainBuilder().with({ chainId: 'NON_EXISTING' }).build(),
+      )
+
+      // Chain-agnostic fallback resolves canonical addresses for 1.4.1+
+      expect(result.factoryAddress).toBeDefined()
+      expect(result.masterCopy).toBeDefined()
+      expect(result.safeAccountConfig.fallbackHandler).toBeDefined()
     })
 
     it('should use l1 masterCopy and no migration on l1s without multichain feature', () => {
@@ -334,6 +389,44 @@ describe('create/logic', () => {
       })
     })
 
+    it('should pair 1.5.0 creations with the 1.5.0 SafeToL2Setup', () => {
+      const safeSetup = {
+        owners: [faker.finance.ethereumAddress()],
+        threshold: 1,
+      }
+      const chainSetup = chainBuilder()
+        .with({ chainId: '137' })
+        // Multichain creation is toggled on
+        .with({ features: [FEATURES.COUNTERFACTUAL, FEATURES.MULTI_CHAIN_SAFE_CREATION] as any })
+        .with({ recommendedMasterCopyVersion: '1.5.0' })
+        .with({ l2: true })
+        .build()
+
+      const safeL2SingletonDeployment = getSafeL2SingletonDeployment({
+        version: '1.5.0',
+        network: '137',
+      })?.defaultAddress
+
+      const safeToL2SetupDeployment = getSafeToL2SetupDeployment({ version: '1.5.0', network: chainSetup.chainId })
+      const safeToL2SetupAddress = safeToL2SetupDeployment?.networkAddresses[chainSetup.chainId]
+      const safeToL2SetupInterface = Safe_to_l2_setup__factory.createInterface()
+
+      expect(createNewUndeployedSafeWithoutSalt('1.5.0', safeSetup, chainSetup)).toEqual({
+        safeAccountConfig: {
+          ...safeSetup,
+          fallbackHandler: getFallbackHandlerDeployment({ version: '1.5.0', network: '137' })?.defaultAddress,
+          to: safeToL2SetupAddress,
+          data:
+            safeL2SingletonDeployment &&
+            safeToL2SetupInterface.encodeFunctionData('setupToL2', [safeL2SingletonDeployment]),
+          paymentReceiver: ECOSYSTEM_ID_ADDRESS,
+        },
+        safeVersion: '1.5.0',
+        masterCopy: getSafeSingletonDeployment({ version: '1.5.0', network: '137' })?.defaultAddress,
+        factoryAddress: getProxyFactoryDeployment({ version: '1.5.0', network: '137' })?.defaultAddress,
+      })
+    })
+
     it('should use l2 masterCopy and no migration on zkSync', () => {
       const safeSetup = {
         owners: [faker.finance.ethereumAddress()],
@@ -365,6 +458,43 @@ describe('create/logic', () => {
       })
     })
 
+    it('creates zksync-flavour (EraVM) Safes on a zk-flagged chain, even with multichain creation on', () => {
+      // Production CGW sets `zk: false` for zkSync Era, so real zkSync creations resolve the
+      // canonical (EVM) contracts — EraVM Safes cannot upgrade past 1.4.1 (no zksync flavour
+      // from 1.5.0). This documents the EraVM path for any chain still flagged `zk: true`.
+      const safeSetup = {
+        owners: [faker.finance.ethereumAddress()],
+        threshold: 1,
+      }
+      const zkChain = chainBuilder()
+        .with({ chainId: '324' })
+        .with({ features: [FEATURES.COUNTERFACTUAL, FEATURES.MULTI_CHAIN_SAFE_CREATION] as any })
+        .with({ recommendedMasterCopyVersion: '1.4.1' })
+        .with({ l2: true })
+        .with({ zk: true })
+        .build()
+
+      const ZKSYNC_L1_141 = '0xC35F063962328aC65cED5D4c3fC5dEf8dec68dFa'
+      const ZKSYNC_L2_141 = '0x610fcA2e0279Fa1F8C00c8c2F71dF522AD469380'
+      const ZKSYNC_SETUP_TO_L2 = '0x199A9df0224031c20Cc27083A4164c9c8F1Bcb39'
+      const ZKSYNC_FALLBACK_HANDLER = '0x9301E98DD367135f21bdF66f342A249c9D5F9069'
+      const ZKSYNC_PROXY_FACTORY = '0xc329D02fd8CB2fc13aa919005aF46320794a8629'
+      const safeToL2SetupInterface = Safe_to_l2_setup__factory.createInterface()
+
+      expect(createNewUndeployedSafeWithoutSalt('1.4.1', safeSetup, zkChain)).toEqual({
+        safeAccountConfig: {
+          ...safeSetup,
+          fallbackHandler: ZKSYNC_FALLBACK_HANDLER,
+          to: ZKSYNC_SETUP_TO_L2,
+          data: safeToL2SetupInterface.encodeFunctionData('setupToL2', [ZKSYNC_L2_141]),
+          paymentReceiver: ECOSYSTEM_ID_ADDRESS,
+        },
+        safeVersion: '1.4.1',
+        masterCopy: ZKSYNC_L1_141,
+        factoryAddress: ZKSYNC_PROXY_FACTORY,
+      })
+    })
+
     it('prefers canonical address when not first in networkAddresses', () => {
       const chain = chainBuilder()
         .with({ chainId: '1' })
@@ -391,8 +521,8 @@ describe('create/logic', () => {
       } as unknown as SingletonDeploymentV2
 
       const spy = jest
-        .spyOn(safeDeployments, 'getCompatibilityFallbackHandlerDeployments')
-        .mockReturnValue(mockDeployment)
+        .spyOn(safeDeploymentHandlers, 'getCompatibilityFallbackHandlerDeployments')
+        .mockReturnValueOnce(mockDeployment)
 
       const result = createNewUndeployedSafeWithoutSalt('1.4.1', safeSetup, chain)
 
@@ -401,7 +531,8 @@ describe('create/logic', () => {
       spy.mockRestore()
     })
 
-    it('falls back to first network address when canonical not present for chain', () => {
+    it('uses the address registered for the chain when the chain does not register the canonical one', () => {
+      // Tron and eip155-only chains only have their own deployments, the canonical address is not deployed there
       const chain = chainBuilder()
         .with({ chainId: '1' })
         .with({ features: [FEATURES.COUNTERFACTUAL] as any })
@@ -414,12 +545,12 @@ describe('create/logic', () => {
       }
 
       const canonical = faker.finance.ethereumAddress()
-      const firstAddress = faker.finance.ethereumAddress()
+      const otherFlavour = faker.finance.ethereumAddress()
 
       const mockDeployment: SingletonDeploymentV2 = {
         version: '1.4.1',
         contractName: 'CompatibilityFallbackHandler',
-        networkAddresses: { [chain.chainId]: [firstAddress] },
+        networkAddresses: { [chain.chainId]: [otherFlavour] },
         deployments: {
           canonical: { address: canonical },
         },
@@ -427,14 +558,104 @@ describe('create/logic', () => {
       } as unknown as SingletonDeploymentV2
 
       const spy = jest
-        .spyOn(safeDeployments, 'getCompatibilityFallbackHandlerDeployments')
-        .mockReturnValue(mockDeployment)
+        .spyOn(safeDeploymentHandlers, 'getCompatibilityFallbackHandlerDeployments')
+        .mockReturnValueOnce(mockDeployment)
 
       const result = createNewUndeployedSafeWithoutSalt('1.4.1', safeSetup, chain)
 
-      expect(result.safeAccountConfig.fallbackHandler).toEqual(firstAddress)
+      expect(result.safeAccountConfig.fallbackHandler).toEqual(otherFlavour)
 
       spy.mockRestore()
+    })
+
+    describe('registered chain addresses', () => {
+      const safeSetup = {
+        owners: [faker.finance.ethereumAddress()],
+        threshold: 1,
+      }
+
+      const registeredAddress = (
+        getDeployments: typeof getProxyFactoryDeployments,
+        version: string,
+        chainId: string,
+      ) => {
+        const deployment = getDeployments({ version, network: chainId })
+        const addresses = ([] as string[]).concat(deployment?.networkAddresses[chainId] ?? [])
+        const canonical = deployment?.deployments.canonical?.address
+        return addresses.find((address) => sameAddress(address, canonical)) ?? addresses[0]
+      }
+
+      const buildChain = (chainId: string, version: string) =>
+        chainBuilder()
+          .with({ chainId, recommendedMasterCopyVersion: version, l2: true, zk: false })
+          .with({ features: [FEATURES.COUNTERFACTUAL] as any })
+          .build()
+
+      it.each([
+        ['Tron', '728126428', '1.4.1'],
+        ['Shasta', '2494104990', '1.4.1'],
+        ['18', '18', '1.3.0'],
+        ['28', '28', '1.3.0'],
+        ['1155', '1155', '1.3.0'],
+        ['5001', '5001', '1.3.0'],
+      ])('uses the addresses registered for %s', (_, chainId, version) => {
+        const result = createNewUndeployedSafeWithoutSalt(
+          version as SafeVersion,
+          safeSetup,
+          buildChain(chainId, version),
+        )
+
+        expect(result.factoryAddress).toBe(registeredAddress(getProxyFactoryDeployments, version, chainId))
+        expect(result.masterCopy).toBe(registeredAddress(getSafeL2SingletonDeployments, version, chainId))
+        expect(result.safeAccountConfig.fallbackHandler).toBe(
+          registeredAddress(getCompatibilityFallbackHandlerDeployments, version, chainId),
+        )
+        expect(result.factoryAddress).not.toBe(getProxyFactoryDeployments({ version })?.deployments.canonical?.address)
+      })
+
+      it('uses the Tron factory, singleton and fallback handler', () => {
+        const result = createNewUndeployedSafeWithoutSalt('1.4.1', safeSetup, buildChain('728126428', '1.4.1'))
+
+        expect(result.factoryAddress.toLowerCase()).toMatch(/^0x39235a65/)
+        expect(result.masterCopy.toLowerCase()).toMatch(/^0x5c03b263/)
+        expect(result.safeAccountConfig.fallbackHandler.toLowerCase()).toMatch(/^0x3f70526e/)
+      })
+
+      it('uses the eip155 factory on 28', () => {
+        const result = createNewUndeployedSafeWithoutSalt('1.3.0', safeSetup, buildChain('28', '1.3.0'))
+
+        expect(result.factoryAddress).toBe(
+          getProxyFactoryDeployments({ version: '1.3.0' })?.deployments.eip155?.address,
+        )
+      })
+
+      it('throws for a version that is not deployed on Tron', () => {
+        expect(() => createNewUndeployedSafeWithoutSalt('1.3.0', safeSetup, buildChain('728126428', '1.4.1'))).toThrow(
+          'No Safe deployment found',
+        )
+      })
+
+      it('uses the canonical addresses on a chain missing from safe-deployments', () => {
+        const result = createNewUndeployedSafeWithoutSalt('1.3.0', safeSetup, buildChain('123456789', '1.3.0'))
+
+        expect(result.factoryAddress).toBe(
+          getProxyFactoryDeployments({ version: '1.3.0' })?.deployments.canonical?.address,
+        )
+        expect(result.masterCopy).toBe(
+          getSafeL2SingletonDeployments({ version: '1.3.0' })?.deployments.canonical?.address,
+        )
+      })
+
+      it('uses the canonical addresses on 99999', () => {
+        const result = createNewUndeployedSafeWithoutSalt('1.4.1', safeSetup, buildChain('99999', '1.4.1'))
+
+        expect(result.factoryAddress).toBe(
+          getProxyFactoryDeployments({ version: '1.4.1' })?.deployments.canonical?.address,
+        )
+        expect(result.masterCopy).toBe(
+          getSafeL2SingletonDeployments({ version: '1.4.1' })?.deployments.canonical?.address,
+        )
+      })
     })
   })
 

@@ -4,6 +4,13 @@ import { CONFIG_SERVICE_CHAINS } from '@/tests/mocks/chains'
 import { chainBuilder } from '@/tests/builders/chains'
 import { getChainConfig } from '@/utils/chains'
 import { makeStore, setStoreInstance } from '@/store'
+import { LATEST_SAFE_VERSION } from '@safe-global/utils/config/constants'
+import type * as SafeDeploymentsModule from '@safe-global/safe-deployments'
+
+const safeDeployments = jest.requireActual('@safe-global/safe-deployments/dist/safes') as Pick<
+  typeof SafeDeploymentsModule,
+  'getSafeSingletonDeployment'
+>
 
 describe('chains', () => {
   beforeAll(() => {
@@ -114,12 +121,46 @@ describe('chains', () => {
         ).toEqual('1.3.0')
       })
 
-      it('should fall back to LATEST_VERSION', () => {
+      it('should fall back to LATEST_SAFE_VERSION', () => {
         expect(
           getLatestSafeVersion(
             chainBuilder().with({ chainId: '11155111', recommendedMasterCopyVersion: null }).build(),
           ),
+        ).toEqual(LATEST_SAFE_VERSION)
+      })
+
+      it('should trust recommendedMasterCopyVersion when chain is not in safe-deployments', () => {
+        const spy = jest.spyOn(safeDeployments, 'getSafeSingletonDeployment').mockReturnValueOnce(undefined)
+
+        expect(
+          getLatestSafeVersion(
+            chainBuilder().with({ chainId: '99999', recommendedMasterCopyVersion: '1.5.0' }).build(),
+          ),
+        ).toEqual('1.5.0')
+
+        spy.mockRestore()
+      })
+
+      it('should trust 1.4.1 recommendedMasterCopyVersion when chain is not in safe-deployments', () => {
+        const spy = jest.spyOn(safeDeployments, 'getSafeSingletonDeployment').mockReturnValueOnce(undefined)
+
+        expect(
+          getLatestSafeVersion(
+            chainBuilder().with({ chainId: '99999', recommendedMasterCopyVersion: '1.4.1' }).build(),
+          ),
         ).toEqual('1.4.1')
+
+        spy.mockRestore()
+      })
+
+      it('should fall back to LATEST_SAFE_VERSION when chain is not in safe-deployments and recommendedMasterCopyVersion is null', () => {
+        const spy = jest.spyOn(safeDeployments, 'getSafeSingletonDeployment').mockReturnValueOnce(undefined)
+
+        expect(
+          getLatestSafeVersion(chainBuilder().with({ chainId: '99999', recommendedMasterCopyVersion: null }).build()),
+        ).toEqual(LATEST_SAFE_VERSION)
+
+        spy.mockRestore()
       })
     })
   })

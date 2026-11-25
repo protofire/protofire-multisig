@@ -1,0 +1,819 @@
+diff --git a/dist/assets/v1.3.0/compatibility_fallback_handler.json b/dist/assets/v1.3.0/compatibility_fallback_handler.json
+index 34c2c1d19c7e1ff1cb6bd136a56c8c31d75135d6..157d0fe6f9ba3636feb397a7445eb40a5d32b6fc 100644
+--- a/dist/assets/v1.3.0/compatibility_fallback_handler.json
++++ b/dist/assets/v1.3.0/compatibility_fallback_handler.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/create_call.json b/dist/assets/v1.3.0/create_call.json
+index f9ccf2741472c3bffd9e616dec786da12f593405..577b18ba36c1e4c0a304a5377e070b7aceaba020 100644
+--- a/dist/assets/v1.3.0/create_call.json
++++ b/dist/assets/v1.3.0/create_call.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/gnosis_safe.json b/dist/assets/v1.3.0/gnosis_safe.json
+index 58b911ae8c077ddfe4d15a96b1b224c65e883c3e..51cc7dfa8a9e231f4583f93a4209ef97f2c0bc81 100644
+--- a/dist/assets/v1.3.0/gnosis_safe.json
++++ b/dist/assets/v1.3.0/gnosis_safe.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/gnosis_safe_l2.json b/dist/assets/v1.3.0/gnosis_safe_l2.json
+index 4ecfb2b69932c6b90914561aed19173653007389..75cc49a515be196215de4e569916c06cf15ae2f3 100644
+--- a/dist/assets/v1.3.0/gnosis_safe_l2.json
++++ b/dist/assets/v1.3.0/gnosis_safe_l2.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/multi_send.json b/dist/assets/v1.3.0/multi_send.json
+index 4fd8a79a51070715274bb168ce3e11ce5d8f9a67..8289d8291c1e4271c52d607a8fec72bfbac3e42d 100644
+--- a/dist/assets/v1.3.0/multi_send.json
++++ b/dist/assets/v1.3.0/multi_send.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/multi_send_call_only.json b/dist/assets/v1.3.0/multi_send_call_only.json
+index fab646ce1f402500f9dbcfa7455c932da82d4e4a..85594f3b4eb0b84d661031786a3a85dfb45a8f02 100644
+--- a/dist/assets/v1.3.0/multi_send_call_only.json
++++ b/dist/assets/v1.3.0/multi_send_call_only.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/proxy_factory.json b/dist/assets/v1.3.0/proxy_factory.json
+index 9ac744676396e5e8803cebf74f198d0e2964dbe1..e791bb32cfe0b49d4f4ea0543b9a4316b25460db 100644
+--- a/dist/assets/v1.3.0/proxy_factory.json
++++ b/dist/assets/v1.3.0/proxy_factory.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/sign_message_lib.json b/dist/assets/v1.3.0/sign_message_lib.json
+index d4c0c9b769341984010b16d5d7ccc7b9456798d6..9bbeafec026caf7e0ab1297c804f3c2118311003 100644
+--- a/dist/assets/v1.3.0/sign_message_lib.json
++++ b/dist/assets/v1.3.0/sign_message_lib.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.3.0/simulate_tx_accessor.json b/dist/assets/v1.3.0/simulate_tx_accessor.json
+index 88dabafaac3b0c64703509aaa1e933c97b11468d..77bf42e3d3eb90d3429740367c6891f97bb6c77e 100644
+--- a/dist/assets/v1.3.0/simulate_tx_accessor.json
++++ b/dist/assets/v1.3.0/simulate_tx_accessor.json
+@@ -459,7 +459,25 @@
+         "11297108109": "canonical",
+         "37714555429": "canonical",
+         "88153591557": ["canonical", "eip155"],
+-        "920637907288165": "canonical"
++        "920637907288165": "canonical",
++        "151": ["eip155", "canonical"],
++        "484": ["eip155", "canonical"],
++        "714": ["eip155", "canonical"],
++        "784": ["eip155", "canonical"],
++        "904": ["eip155", "canonical"],
++        "1155": "eip155",
++        "2288": ["eip155", "canonical"],
++        "3223": "canonical",
++        "4114": ["eip155", "canonical"],
++        "5031": ["eip155", "canonical"],
++        "10904": ["eip155", "canonical"],
++        "20310": ["eip155", "canonical"],
++        "29032": "eip155",
++        "69000": ["eip155", "canonical"],
++        "72957": ["eip155", "canonical"],
++        "91342": ["eip155", "canonical"],
++        "98866": ["eip155", "canonical"],
++        "1440000": ["eip155", "canonical"]
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/compatibility_fallback_handler.json b/dist/assets/v1.4.1/compatibility_fallback_handler.json
+index b52f676efc5ee5f8608373cde800e32012e1cd82..69a6765955bfaa7fd62e38d0e45d7d170ba1df29 100644
+--- a/dist/assets/v1.4.1/compatibility_fallback_handler.json
++++ b/dist/assets/v1.4.1/compatibility_fallback_handler.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0x9301E98DD367135f21bdF66f342A249c9D5F9069",
+             "codeHash": "0x331ff834e83e6e1596325f04eb7d16614155e324010af21f14e9c945e7669d5f"
++        },
++        "tron_728126428": {
++            "address": "0x3f70526ed0567473d3ce222e3aae634baa932c8e",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0x2c8c449ae05a7d43b9ebe1bd49600630d11c3ab5",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/create_call.json b/dist/assets/v1.4.1/create_call.json
+index 6c59cd99ba3c25140853d3c7719f3a05ae11c05d..5d9701965477649bf27673a5765fad95daa036a8 100644
+--- a/dist/assets/v1.4.1/create_call.json
++++ b/dist/assets/v1.4.1/create_call.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0xAAA566Fe7978bB0fb0B5362B7ba23038f4428D8f",
+             "codeHash": "0x3aa5b033c45ab4866216847b12f15bca9a94c66ad5bbfbbbc42cc778079059d4"
++        },
++        "tron_728126428": {
++            "address": "0x3d0c5e9b9a8f7b5013e61c1bcb6e263e7d5e53b1",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0xb572ab6bc979dd60daf9de74e6dcfd0122884ca9",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/multi_send.json b/dist/assets/v1.4.1/multi_send.json
+index 7d4e7e2ba67377bb42b0a50a5eefb8850c0825e1..4fcbbf788d43307c7ebad6a255f178cab3d1235c 100644
+--- a/dist/assets/v1.4.1/multi_send.json
++++ b/dist/assets/v1.4.1/multi_send.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0x309D0B190FeCCa8e1D5D8309a16F7e3CB133E885",
+             "codeHash": "0xcb372f27aba6983e7b54997ebb4a75c35876b2a279238ab914c5415de1e95137"
++        },
++        "tron_728126428": {
++            "address": "0x92f65c8f5eeb25617acf7f3626936b5ab0c63680",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0x165a462e2017d8bf5e156e6d1ca6ac807023f861",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/multi_send_call_only.json b/dist/assets/v1.4.1/multi_send_call_only.json
+index 35396062691c6be522287c8b756712a8c3f2ac81..9b20d81ad63c9b3a8e9d9c9448fa1498008c8e25 100644
+--- a/dist/assets/v1.4.1/multi_send_call_only.json
++++ b/dist/assets/v1.4.1/multi_send_call_only.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0x0408EF011960d02349d50286D20531229BCef773",
+             "codeHash": "0x44c70b30fed5c3a07358a52c2fb028f651031010ef99e4d8c3b45c208e88a264"
++        },
++        "tron_728126428": {
++            "address": "0x6a8824d50b7aeec29a6ec61ce928d964331ab35f",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0xf22794c67fe86468272a25401fe95acb6df39f19",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/safe.json b/dist/assets/v1.4.1/safe.json
+index 0f08d502facc381be29932273265000ea9913671..3eb65ace367affc9cf669e9190eb0ea27aeecb04 100644
+--- a/dist/assets/v1.4.1/safe.json
++++ b/dist/assets/v1.4.1/safe.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0xC35F063962328aC65cED5D4c3fC5dEf8dec68dFa",
+             "codeHash": "0xfa4d4fc0fa9f1a061571a3f3f66502464edf1a519ab1ab93dc232addf4fbe30f"
++        },
++        "tron_728126428": {
++            "address": "0x1619de3c122b610ef788a1bc13772a0c8506ed09",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0x48a430a9e259b1fa41408cef6103c56d8051ef36",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/safe_l2.json b/dist/assets/v1.4.1/safe_l2.json
+index 471a9063fadc4696826f9a212d5f2c9e9b590439..aace667a3a8eebbfe13990fc0d01c0a6be66464a 100644
+--- a/dist/assets/v1.4.1/safe_l2.json
++++ b/dist/assets/v1.4.1/safe_l2.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0x610fcA2e0279Fa1F8C00c8c2F71dF522AD469380",
+             "codeHash": "0x520462ebe1156cd2d37b1d470c57f23e12fe0c4cda4c62502d96e03fa0cb44da"
++        },
++        "tron_728126428": {
++            "address": "0x5c03b2637513d2ee57603d8aef67f6989b426c14",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0x1bdf92b7ad0aa881e811c540bde8600c3e2a41c8",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/safe_migration.json b/dist/assets/v1.4.1/safe_migration.json
+index 427a460ade5fda27bb9d55a9f608c9965110d6ee..0337d73f6ab829e90a304315f1cb68ac12d7761b 100644
+--- a/dist/assets/v1.4.1/safe_migration.json
++++ b/dist/assets/v1.4.1/safe_migration.json
+@@ -355,7 +355,27 @@
+         "1952959480": "canonical",
+         "2030232745": "canonical",
+         "3735928814": "canonical",
+-        "30143370385": "canonical"
++        "30143370385": "canonical",
++        "250": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "canonical",
++        "2494104990": "canonical",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/safe_proxy_factory.json b/dist/assets/v1.4.1/safe_proxy_factory.json
+index 0f3b78ddbff43989a12f62e7cd60c3b3243c115a..3c358d8efe7255d91a061cb5d9119972473ec4c7 100644
+--- a/dist/assets/v1.4.1/safe_proxy_factory.json
++++ b/dist/assets/v1.4.1/safe_proxy_factory.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0xc329D02fd8CB2fc13aa919005aF46320794a8629",
+             "codeHash": "0xa4915e4a50124b5dce3c9adc34cce8108fc5dbda97d443534699621d6e0013ba"
++        },
++        "tron_728126428": {
++            "address": "0x39235a65aed90f13a2bbec5c53f0d710cdbbc5d7",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0xe010048abee39457ddaa556ed782732ca80ab39c",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/safe_to_l2_migration.json b/dist/assets/v1.4.1/safe_to_l2_migration.json
+index 7370b771a1d62dd4c8568e64dec034c590acb856..c4b4a2c35624e0be69fc88c12451fc3db7af1dcf 100644
+--- a/dist/assets/v1.4.1/safe_to_l2_migration.json
++++ b/dist/assets/v1.4.1/safe_to_l2_migration.json
+@@ -355,7 +355,27 @@
+         "1952959480": "canonical",
+         "2030232745": "canonical",
+         "3735928814": "canonical",
+-        "30143370385": "canonical"
++        "30143370385": "canonical",
++        "250": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "canonical",
++        "2494104990": "canonical",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/safe_to_l2_setup.json b/dist/assets/v1.4.1/safe_to_l2_setup.json
+index 5dcee8b56ce1ec419baf69162f678e8e1953e5fd..da8e9c2bd753f1c66be9ab53ec73ce8b3b2c4a1e 100644
+--- a/dist/assets/v1.4.1/safe_to_l2_setup.json
++++ b/dist/assets/v1.4.1/safe_to_l2_setup.json
+@@ -355,7 +355,27 @@
+         "1952959480": "canonical",
+         "2030232745": "canonical",
+         "3735928814": "canonical",
+-        "30143370385": "canonical"
++        "30143370385": "canonical",
++        "250": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "canonical",
++        "2494104990": "canonical",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/sign_message_lib.json b/dist/assets/v1.4.1/sign_message_lib.json
+index 54adca4f0aaa3bd2da06854ea7645ddf16d7fff1..a49ec01162779418855345a6c5ad88e16d26e0d0 100644
+--- a/dist/assets/v1.4.1/sign_message_lib.json
++++ b/dist/assets/v1.4.1/sign_message_lib.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0xAca1ec0a1A575CDCCF1DC3d5d296202Eb6061888",
+             "codeHash": "0x3e762bdca5f7d61c70e7ad1d1cb7b999481954543e7c29540e757d3e7004aa6b"
++        },
++        "tron_728126428": {
++            "address": "0x3711ba027fd46d537e17b2b12231818b4df89f14",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0x18e47340854f3612974bf5342ba88262a348e589",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {
+diff --git a/dist/assets/v1.4.1/simulate_tx_accessor.json b/dist/assets/v1.4.1/simulate_tx_accessor.json
+index e5eeab8b8ba88359ffc8adfbf5c831998c1705f3..8ed15e37852fbef065ff2b7e3c98fe06fd47d431 100644
+--- a/dist/assets/v1.4.1/simulate_tx_accessor.json
++++ b/dist/assets/v1.4.1/simulate_tx_accessor.json
+@@ -10,6 +10,16 @@
+         "zksync": {
+             "address": "0xdd35026932273768A3e31F4efF7313B5B7A7199d",
+             "codeHash": "0xe772f957acb3987a0b2f1af9e0b515d2a213ec79cbe96a5187e5c5ba6709361e"
++        },
++        "tron_728126428": {
++            "address": "0xb7b37186a996b2e6371397a6056fdd34ef33ad92",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
++        },
++        "tron_2494104990": {
++            "address": "0xfe9c59afbc538185b3412269864192e29c5578f1",
++            "codeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
++            "deploymentType": "custom"
+         }
+     },
+     "networkAddresses": {
+@@ -421,7 +431,26 @@
+         "3735928814": "canonical",
+         "30143370385": "canonical",
+         "88153591557": "canonical",
+-        "123420000220": "canonical"
++        "123420000220": "canonical",
++        "295": "canonical",
++        "484": "canonical",
++        "698": "canonical",
++        "714": "canonical",
++        "784": "canonical",
++        "904": "canonical",
++        "2020": "canonical",
++        "2288": "canonical",
++        "4114": "canonical",
++        "9069": "canonical",
++        "10904": "canonical",
++        "20310": "canonical",
++        "29032": "canonical",
++        "69000": "canonical",
++        "72957": "canonical",
++        "660279": "canonical",
++        "728126428": "tron_728126428",
++        "2494104990": "tron_2494104990",
++        "37714555429": "canonical"
+     },
+     "abi": [
+         {

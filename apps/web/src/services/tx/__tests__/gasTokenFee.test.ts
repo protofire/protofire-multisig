@@ -1,5 +1,5 @@
 import type { SafeTransaction } from '@safe-global/types-kit'
-import { ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 import { feeFields, getEstimatedFee, isSafePaysTx, NO_FEE_FIELDS, type FeePreview } from '../gasTokenFee'
 
 const USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e'

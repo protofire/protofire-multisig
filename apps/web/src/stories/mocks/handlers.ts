@@ -234,7 +234,9 @@ export function masterCopiesHandlers(): RequestHandler[] {
     http.get(/\/v1\/chains\/\d+\/about\/master-copies/, () =>
       HttpResponse.json([
         { address: '0xd9Db270c1B5E3Bd161E8c8503c55cEFDDe8E6766', version: '1.3.0' },
-        { address: '0x6851D6fDFAfD08c0EF60ac1b9c90E5dE6247cEAC', version: '1.4.1' },
+        { address: '0x41675C099F32341bf84BFc5382aF534df5C7461a', version: '1.4.1' },
+        { address: '0xFf51A5898e281Db6DfC7855790607438dF2ca44b', version: '1.5.0' },
+        { address: '0xEdd160fEBBD92E350D4D398fb636302fccd67C7e', version: '1.5.0+L2' },
       ]),
     ),
   ]

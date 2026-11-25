@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker'
 import type { Balance } from '@safe-global/store/gateway/AUTO_GENERATED/balances'
 import type { Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
-import { ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 import {
   CLEAR_SIGNING_ETH_PLACEHOLDER,
   createMainnetChainClient,

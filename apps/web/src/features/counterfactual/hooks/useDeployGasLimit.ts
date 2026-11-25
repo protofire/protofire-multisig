@@ -3,16 +3,21 @@ import useChainId from '@/hooks/useChainId'
 import useOnboard from '@/hooks/wallets/useOnboard'
 import useWallet from '@/hooks/wallets/useWallet'
 import { getSafeSDKWithSigner } from '@/services/tx/tx-sender/sdk'
-import { estimateSafeDeploymentGas, estimateTxBaseGas } from '@safe-global/protocol-kit'
+import {
+  estimateSafeDeploymentGas,
+  estimateTxBaseGas,
+  getCompatibilityFallbackHandlerContract,
+} from '@safe-global/protocol-kit'
 import type Safe from '@safe-global/protocol-kit'
 
 import { OperationType, type SafeTransaction } from '@safe-global/types-kit'
-import {
-  getCompatibilityFallbackHandlerContract,
-  getSimulateTxAccessorContract,
-} from '@safe-global/protocol-kit/dist/src/contracts/safeDeploymentContracts'
+import { getSimulateTxAccessorAddress } from '@safe-global/utils/services/contracts/deployments'
+import { Interface } from 'ethers'
+import { ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 
-import { ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+const SIMULATE_TX_ACCESSOR_ABI = [
+  'function simulate(address to, uint256 value, bytes data, uint8 operation) returns (uint256 estimate, bool success, bytes returnData)',
+]
 
 type DeployGasLimitProps = {
   safeTxGas: bigint
@@ -45,20 +50,6 @@ const useDeployGasLimit = (safeTx?: SafeTransaction) => {
   return { gasLimit, gasLimitError, gasLimitLoading }
 }
 
-/**
- * Estimates batch transaction containing the safe deployment and the first transaction.
- *
- * This estimation is done by calling `eth_estimateGas` with a MultiSendCallOnly batch transaction that
- *   1. Calls the SafeProxyFactory to deploy the SafeProxy
- *   2. Call the `simulate` function on the now deployed SafeProxy with the first transaction data.
- * Then we substract a flat gas amount for the overhead of simulating the transaction.
- *
- * Note: To have a more accurate estimation the base gas of a Safe Transaction has to be added to the result
- * @param safeTransaction - first SafeTransaction that should be batched with the deployment
- * @param sdk - predicted Safe instance
- * @param chainId - chainId of the Safe
- * @returns the gas estimation for the batch (as `bigint`)
- */
 export const estimateBatchDeploymentTransaction = async (
   safeTransaction: SafeTransaction,
   sdk: Safe,
@@ -73,13 +64,12 @@ export const estimateBatchDeploymentTransaction = async (
     customContracts,
   })
 
-  const simulateTxAccessorContract = await getSimulateTxAccessorContract({
-    safeProvider,
-    safeVersion,
-    customContracts,
-  })
+  const simulateTxAccessorAddress =
+    customContracts?.simulateTxAccessorAddress ??
+    getSimulateTxAccessorAddress(chainId, safeVersion, fallbackHandlerContract.contractAddress)
+  if (!simulateTxAccessorAddress) throw new Error('SimulateTxAccessor deployment not found')
+  const simulateTxAccessorIface = new Interface(SIMULATE_TX_ACCESSOR_ABI)
 
-  // 1. Get Deploy tx
   const safeDeploymentTransaction = await sdk.createSafeDeploymentTransaction()
   const safeDeploymentBatchTransaction = {
     to: safeDeploymentTransaction.to,
@@ -88,8 +78,7 @@ export const estimateBatchDeploymentTransaction = async (
     operation: OperationType.Call,
   }
 
-  // 2. Add a simulate call to the predicted SafeProxy as second transaction
-  const transactionDataToEstimate: string = simulateTxAccessorContract.encode('simulate', [
+  const transactionDataToEstimate: string = simulateTxAccessorIface.encodeFunctionData('simulate', [
     safeTransaction.data.to,
     BigInt(safeTransaction.data.value),
     safeTransaction.data.data as `0x${string}`,
@@ -97,7 +86,7 @@ export const estimateBatchDeploymentTransaction = async (
   ])
 
   const safeFunctionToEstimate: string = fallbackHandlerContract.encode('simulate', [
-    simulateTxAccessorContract.getAddress(),
+    simulateTxAccessorAddress as `0x${string}`,
     transactionDataToEstimate as `0x${string}`,
   ])
 
@@ -115,13 +104,11 @@ export const estimateBatchDeploymentTransaction = async (
 
   const signerAddress = await safeProvider.getSignerAddress()
 
-  // estimate the entire batch
   const safeTxGas = await safeProvider.estimateGas({
     ...safeDeploymentBatch,
-    from: signerAddress || ZERO_ADDRESS, // This address should not really matter
+    from: signerAddress || ZERO_ADDRESS,
   })
 
-  // Substract ~20k gas for the simulation overhead
   return BigInt(safeTxGas) - 20_000n
 }
 

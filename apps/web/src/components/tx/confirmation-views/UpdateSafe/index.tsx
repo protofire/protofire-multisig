@@ -9,8 +9,12 @@ import ExternalLink from '@/components/common/ExternalLink'
 import { maybePlural } from '@safe-global/utils/utils/formatters'
 import madProps from '@/utils/mad-props'
 import { extractTargetVersionFromUpdateSafeTx } from '@/services/tx/safeUpdateParams'
+import EthHashInfo from '@/components/common/EthHashInfo'
+import { useEip1271IncompatibleOwners } from './useEip1271IncompatibleOwners'
 
 const QUEUE_WARNING_VERSION = '<1.3.0'
+// From 1.5.0 contract signatures are only validated through the updated EIP-1271 interface
+const EIP1271_WARNING_VERSION = '>=1.5.0'
 
 function BgBox({ children, light, warning }: { children: ReactNode; light?: boolean; warning?: boolean }) {
   const bgcolor = warning ? 'warning.background' : light ? 'background.light' : 'border.background'
@@ -26,11 +30,13 @@ export function _UpdateSafe({
   queueSize,
   chain,
   txData,
+  eip1271IncompatibleOwners,
 }: {
   safeInfo: ReturnType<typeof useSafeInfo>
   queueSize: string
   chain: ReturnType<typeof useCurrentChain>
   txData: TransactionData | undefined
+  eip1271IncompatibleOwners?: string[]
 }) {
   const { safe } = safeInfo
   if (!safe.version) {
@@ -38,6 +44,10 @@ export function _UpdateSafe({
   }
   const showQueueWarning = queueSize && semverSatisfies(safe.version, QUEUE_WARNING_VERSION)
   const newVersion = extractTargetVersionFromUpdateSafeTx(txData, safe)
+  const showEip1271Warning =
+    newVersion !== undefined &&
+    semverSatisfies(newVersion, EIP1271_WARNING_VERSION) &&
+    !!eip1271IncompatibleOwners?.length
 
   return (
     <>
@@ -75,6 +85,22 @@ export function _UpdateSafe({
         </Alert>
       )}
 
+      {showEip1271Warning && (
+        <Alert severity="warning" data-testid="eip1271-owners-warning">
+          <AlertTitle sx={{ fontWeight: 700 }}>Some owners may not be able to sign after this update</AlertTitle>
+          <Typography variant="body2" mb={1}>
+            Safe {newVersion} only accepts contract signatures through the updated ERC-1271 interface (
+            <code>isValidSignature(bytes32,bytes)</code>). These owners are smart contracts that may only support the
+            legacy interface. Make sure they support it before updating, or replace them first.
+          </Typography>
+          <Stack gap={1}>
+            {eip1271IncompatibleOwners.map((owner) => (
+              <EthHashInfo key={owner} address={owner} shortAddress={false} showCopyButton hasExplorer />
+            ))}
+          </Stack>
+        </Alert>
+      )}
+
       <Divider sx={{ my: 1, mx: -3 }} />
     </>
   )
@@ -84,6 +110,7 @@ const UpdateSafe = madProps(_UpdateSafe, {
   chain: useCurrentChain,
   safeInfo: useSafeInfo,
   queueSize: useQueuedTxsLength,
+  eip1271IncompatibleOwners: useEip1271IncompatibleOwners,
 })
 
 export default UpdateSafe

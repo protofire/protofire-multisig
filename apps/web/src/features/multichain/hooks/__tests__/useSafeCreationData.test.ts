@@ -11,7 +11,7 @@ import { Safe__factory, Safe_proxy_factory__factory } from '@safe-global/utils/t
 import { type JsonRpcProvider } from 'ethers'
 import { Multi_send__factory } from '@safe-global/utils/types/contracts/factories/@safe-global/safe-deployments/dist/assets/v1.3.0'
 import { type Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
-import { EMPTY_DATA, ZERO_ADDRESS } from '@safe-global/protocol-kit/dist/src/utils/constants'
+import { EMPTY_DATA, ZERO_ADDRESS } from '@safe-global/utils/utils/constants'
 import { getSafeSingletonDeployment, getSafeToL2SetupDeployment } from '@safe-global/safe-deployments'
 import { PayMethod } from '@safe-global/utils/features/counterfactual/types'
 import { SAFE_CREATION_DATA_ERRORS } from '@safe-global/utils/utils/safe'
@@ -50,6 +50,48 @@ describe('useSafeCreationData', () => {
           threshold: 1,
           data: faker.string.hexadecimal({ length: 64 }),
           to: setupToL2Address,
+          fallbackHandler: faker.finance.ethereumAddress(),
+          payment: 0,
+          paymentToken: ZERO_ADDRESS,
+          paymentReceiver: ZERO_ADDRESS,
+        },
+      },
+      status: {
+        status: PendingSafeStatus.AWAITING_EXECUTION,
+        type: PayMethod.PayLater,
+      },
+    }
+
+    const { result } = renderHook(() => useSafeCreationData(safeAddress, chainInfos), {
+      initialReduxState: {
+        undeployedSafes: {
+          '1': {
+            [safeAddress]: undeployedSafe,
+          },
+        },
+      },
+    })
+    await waitFor(async () => {
+      await Promise.resolve()
+      expect(result.current).toEqual([undeployedSafe.props, undefined, false])
+    })
+  })
+
+  it('should accept a replayedSafe using the 1.5.0 SafeToL2Setup', async () => {
+    const setupToL2Address150 = getSafeToL2SetupDeployment({ version: '1.5.0' })?.defaultAddress!
+    const safeAddress = faker.finance.ethereumAddress()
+    const chainInfos = [chainBuilder().with({ chainId: '1' }).build()]
+    const undeployedSafe: UndeployedSafe = {
+      props: {
+        factoryAddress: faker.finance.ethereumAddress(),
+        saltNonce: '420',
+        masterCopy: faker.finance.ethereumAddress(),
+        safeVersion: '1.5.0',
+        safeAccountConfig: {
+          owners: [faker.finance.ethereumAddress(), faker.finance.ethereumAddress()],
+          threshold: 1,
+          data: faker.string.hexadecimal({ length: 64 }),
+          to: setupToL2Address150,
           fallbackHandler: faker.finance.ethereumAddress(),
           payment: 0,
           paymentToken: ZERO_ADDRESS,

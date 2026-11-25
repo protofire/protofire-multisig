@@ -1,4 +1,4 @@
-import { SAFE_FEATURES } from '@safe-global/protocol-kit/dist/src/utils/safeVersions'
+import { SafeFeature } from '@safe-global/protocol-kit'
 import { getCompatibilityFallbackHandlerDeployments } from '@safe-global/safe-deployments'
 import type * as SafeDeployments from '@safe-global/safe-deployments'
 import type { AddressInfo } from '@safe-global/store/gateway/AUTO_GENERATED/safes'
@@ -144,13 +144,13 @@ describe('getModulesCheck', () => {
 
 describe('getGuardCheck', () => {
   it.each(['1.1.1', null])('is not supported for version %s', (version) => {
-    const supportsGuards = hasSafeFeature(SAFE_FEATURES.SAFE_TX_GUARDS, version)
+    const supportsGuards = hasSafeFeature(SafeFeature.SAFE_TX_GUARDS, version)
     expect(getGuardCheck(null, supportsGuards)).toMatchObject({ state: 'not_supported', status: 'info' })
   })
 
   it.each(['1.1.1', null])('shows a set guard even for version %s', (version) => {
     const guard = address({ name: 'My guard' })
-    const supportsGuards = hasSafeFeature(SAFE_FEATURES.SAFE_TX_GUARDS, version)
+    const supportsGuards = hasSafeFeature(SafeFeature.SAFE_TX_GUARDS, version)
     expect(getGuardCheck(guard, supportsGuards)).toMatchObject({ state: 'listed', status: 'info', items: [guard] })
   })
 

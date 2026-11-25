@@ -17,6 +17,7 @@ import { createNewUndeployedSafeWithoutSalt } from '../../logic'
 import EthHashInfo from '@/components/common/EthHashInfo'
 import InfoIcon from '@/public/images/notifications/info.svg'
 import { isSmartContract } from '@/utils/wallets'
+import { getCreationSafeVersions } from './utils'
 
 enum AdvancedOptionsFields {
   safeVersion = 'safeVersion',
@@ -47,6 +48,7 @@ const AdvancedOptionsStep = ({ onSubmit, onBack, data, setStep }: StepRenderProp
   const selectedSafeVersion = watch(AdvancedOptionsFields.safeVersion)
   const selectedSaltNonce = watch(AdvancedOptionsFields.saltNonce)
   const selectedPaymentReceiver = watch(AdvancedOptionsFields.paymentReceiver)
+  const safeVersions = useMemo(() => getCreationSafeVersions(chain), [chain])
 
   const newSafeProps = useMemo(
     () =>
@@ -123,8 +125,11 @@ const AdvancedOptionsStep = ({ onSubmit, onBack, data, setStep }: StepRenderProp
               name="safeVersion"
               render={({ field }) => (
                 <TextField select {...field} label="Safe version">
-                  <MenuItem value="1.4.1">1.4.1 (latest)</MenuItem>
-                  <MenuItem value="1.3.0">1.3.0</MenuItem>
+                  {safeVersions.map((version, index) => (
+                    <MenuItem key={version} value={version}>
+                      {index === 0 ? `${version} (latest)` : version}
+                    </MenuItem>
+                  ))}
                 </TextField>
               )}
             />

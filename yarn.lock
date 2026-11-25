@@ -10860,15 +10860,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/curves@npm:1.7.0, @noble/curves@npm:^1.4.0, @noble/curves@npm:~1.7.0":
-  version: 1.7.0
-  resolution: "@noble/curves@npm:1.7.0"
-  dependencies:
-    "@noble/hashes": "npm:1.6.0"
-  checksum: 10/2a11ef4895907d0b241bd3b72f9e6ebe56f0e705949bfd5efe003f25233549f620d287550df2d24ad56a1f953b82ec5f7cf4bd7cb78b1b2e76eb6dd516d44cf8
-  languageName: node
-  linkType: hard
-
 "@noble/curves@npm:1.8.0":
   version: 1.8.0
   resolution: "@noble/curves@npm:1.8.0"
@@ -10916,20 +10907,6 @@ __metadata:
   version: 1.4.0
   resolution: "@noble/hashes@npm:1.4.0"
   checksum: 10/e156e65794c473794c52fa9d06baf1eb20903d0d96719530f523cc4450f6c721a957c544796e6efd0197b2296e7cd70efeb312f861465e17940a3e3c7e0febc6
-  languageName: node
-  linkType: hard
-
-"@noble/hashes@npm:1.6.0":
-  version: 1.6.0
-  resolution: "@noble/hashes@npm:1.6.0"
-  checksum: 10/b44b043b02adbecd33596adeed97d9f9864c24a2410f7ac3b847986c2ecf1f6f0df76024b3f1b14d6ea954932960d88898fe551fb9d39844a8b870e9f9044ea1
-  languageName: node
-  linkType: hard
-
-"@noble/hashes@npm:1.6.1, @noble/hashes@npm:~1.6.0":
-  version: 1.6.1
-  resolution: "@noble/hashes@npm:1.6.1"
-  checksum: 10/74d9ad7b1437a22ba3b877584add3367587fbf818113152f293025d20d425aa74c191d18d434797312f2270458bc9ab3241c34d14ec6115fb16438b3248f631f
   languageName: node
   linkType: hard
 
@@ -13406,15 +13383,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@safe-global/api-kit@npm:^2.4.6":
-  version: 2.5.6
-  resolution: "@safe-global/api-kit@npm:2.5.6"
+"@safe-global/api-kit@npm:5.0.4":
+  version: 5.0.4
+  resolution: "@safe-global/api-kit@npm:5.0.4"
   dependencies:
-    "@safe-global/protocol-kit": "npm:^5.1.1"
-    "@safe-global/types-kit": "npm:^1.0.1"
+    "@safe-global/protocol-kit": "npm:^8.0.8"
+    "@safe-global/types-kit": "npm:^4.0.1"
     node-fetch: "npm:^2.7.0"
-    viem: "npm:^2.21.8"
-  checksum: 10/3d80f288b03c3adb2479dc4e5052b233428ef468728c100385c3709ff6ac4987b841fae1c08123ba907b76bf83205c7483f53538a2221102d2ffe02165587395
+    viem: "npm:^2.52.2"
+  checksum: 10/3fb4b66a6ea21a3693ed646d8aa4e8e297d1d3c93ece8faa654b0677f2f008ec3b266d2ac912418c9b254486ceadf808419ec60858b1d4dd89a2cca39f5c0234
   languageName: node
   linkType: hard
 
@@ -13456,11 +13433,11 @@ __metadata:
     "@react-navigation/native": "npm:^7.1.17"
     "@reduxjs/toolkit": "npm:^2.11.0"
     "@rtk-query/codegen-openapi": "npm:^2.0.0"
-    "@safe-global/protocol-kit": "patch:@safe-global/protocol-kit@npm%3A5.2.25#~/.yarn/patches/@safe-global-protocol-kit-npm-5.2.25-13c15fafc9.patch"
+    "@safe-global/protocol-kit": "patch:@safe-global/protocol-kit@npm%3A8.0.8#~/.yarn/patches/@safe-global-protocol-kit-npm-8.0.8-74d5690690.patch"
     "@safe-global/store": "workspace:^"
     "@safe-global/test": "workspace:^"
     "@safe-global/theme": "workspace:^"
-    "@safe-global/types-kit": "npm:^1.0.5"
+    "@safe-global/types-kit": "npm:^4.0.1"
     "@safe-global/utils": "workspace:^"
     "@shopify/flash-list": "npm:^2.2.0"
     "@storybook/addon-essentials": "npm:^8.4.6"
@@ -13578,45 +13555,45 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@safe-global/protocol-kit@npm:5.2.25":
-  version: 5.2.25
-  resolution: "@safe-global/protocol-kit@npm:5.2.25"
+"@safe-global/protocol-kit@npm:8.0.8":
+  version: 8.0.8
+  resolution: "@safe-global/protocol-kit@npm:8.0.8"
   dependencies:
     "@noble/curves": "npm:^1.6.0"
     "@peculiar/asn1-schema": "npm:^2.3.13"
-    "@safe-global/safe-deployments": "npm:^1.37.51"
-    "@safe-global/safe-modules-deployments": "npm:^2.2.23"
-    "@safe-global/types-kit": "npm:^1.0.5"
-    abitype: "npm:^1.0.2"
-    semver: "npm:^7.6.3"
-    viem: "npm:^2.21.8"
+    "@safe-global/safe-deployments": "npm:^1.37.64"
+    "@safe-global/safe-modules-deployments": "npm:^3.0.11"
+    "@safe-global/types-kit": "npm:^4.0.1"
+    abitype: "npm:^1.2.3"
+    semver: "npm:^7.8.0"
+    viem: "npm:^2.52.2"
   dependenciesMeta:
     "@noble/curves":
       optional: true
     "@peculiar/asn1-schema":
       optional: true
-  checksum: 10/e3225881121e48deb32ac9f15efbf735e9ba0f746b3350cfa22d1af6f2a64dda906eb66aa7bf3afaeb5937a8cd9d847934784634f479fd72ac0b82fa7a558250
+  checksum: 10/392fe69198621014f4bf22c13da234f4034fa2733cd995927f5ce07b360363b545829aa82bd05be5c0a8ef2294619c66055bb17a2c2a218b63d025d44fe6626c
   languageName: node
   linkType: hard
 
-"@safe-global/protocol-kit@patch:@safe-global/protocol-kit@npm%3A5.2.25#~/.yarn/patches/@safe-global-protocol-kit-npm-5.2.25-13c15fafc9.patch":
-  version: 5.2.25
-  resolution: "@safe-global/protocol-kit@patch:@safe-global/protocol-kit@npm%3A5.2.25#~/.yarn/patches/@safe-global-protocol-kit-npm-5.2.25-13c15fafc9.patch::version=5.2.25&hash=36e424"
+"@safe-global/protocol-kit@patch:@safe-global/protocol-kit@npm%3A8.0.8#~/.yarn/patches/@safe-global-protocol-kit-npm-8.0.8-74d5690690.patch":
+  version: 8.0.8
+  resolution: "@safe-global/protocol-kit@patch:@safe-global/protocol-kit@npm%3A8.0.8#~/.yarn/patches/@safe-global-protocol-kit-npm-8.0.8-74d5690690.patch::version=8.0.8&hash=c74e8f"
   dependencies:
     "@noble/curves": "npm:^1.6.0"
     "@peculiar/asn1-schema": "npm:^2.3.13"
-    "@safe-global/safe-deployments": "npm:^1.37.51"
-    "@safe-global/safe-modules-deployments": "npm:^2.2.23"
-    "@safe-global/types-kit": "npm:^1.0.5"
-    abitype: "npm:^1.0.2"
-    semver: "npm:^7.6.3"
-    viem: "npm:^2.21.8"
+    "@safe-global/safe-deployments": "npm:^1.37.64"
+    "@safe-global/safe-modules-deployments": "npm:^3.0.11"
+    "@safe-global/types-kit": "npm:^4.0.1"
+    abitype: "npm:^1.2.3"
+    semver: "npm:^7.8.0"
+    viem: "npm:^2.52.2"
   dependenciesMeta:
     "@noble/curves":
       optional: true
     "@peculiar/asn1-schema":
       optional: true
-  checksum: 10/bc139afaa7922d9e459815c376044576242f40b3f42002e75a8810a47146f8eb3756204f96f2de40a8832367507021a73d026dc6223864b91e2e831ee7c0cea7
+  checksum: 10/b08ca06c3e12e60a45e42dc6dbbd48bd5fd822b3597e2e07d953f21d277b96d7f069343b9e1d026054e4c62672a92ce30ceb99cb6446ec8e124225df3eaff683
   languageName: node
   linkType: hard
 
@@ -13651,21 +13628,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@safe-global/safe-deployments@npm:1.37.63":
-  version: 1.37.63
-  resolution: "@safe-global/safe-deployments@npm:1.37.63"
+"@safe-global/safe-deployments@npm:1.37.64":
+  version: 1.37.64
+  resolution: "@safe-global/safe-deployments@npm:1.37.64"
   dependencies:
     semver: "npm:^7.6.2"
-  checksum: 10/b53c258238ad68de304d24d8561c9e4aa40451630b88f3aaeed9918799c957136c2a77e5d8c77612f5354c3c5764d2260b862135f679bf59ea02bbf49dcd3156
+  checksum: 10/14a82f4aaf2b08682ae1bc14a4cd2090476d55cda3b2ef63358c175703a2d85d285b3e80d19c9bce782c5bcd8c6c1abd54b272ca5d806ab0c9e9982015b79749
   languageName: node
   linkType: hard
 
-"@safe-global/safe-deployments@patch:@safe-global/safe-deployments@npm%3A1.37.63#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.63-2a77b7b181.patch":
-  version: 1.37.63
-  resolution: "@safe-global/safe-deployments@patch:@safe-global/safe-deployments@npm%3A1.37.63#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.63-2a77b7b181.patch::version=1.37.63&hash=21f4ad"
+"@safe-global/safe-deployments@patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch":
+  version: 1.37.64
+  resolution: "@safe-global/safe-deployments@patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch::version=1.37.64&hash=f150e4"
   dependencies:
     semver: "npm:^7.6.2"
-  checksum: 10/c668907e09b361d4999d17dfef9e4d0bd20425c3dfafaf3c5de96a81615ff06aedca2d07e26ada027662b2d86d470cbdf0de977761c700ea7f22e93e0aef96d3
+  checksum: 10/e5611345f5d2caacf4682516d627627aa7029791f886cb3f9be028682f74d32b3e81b784dc11ea6f2be2c410fa3c45776395824cc4f24ac04758e65d594ef371
   languageName: node
   linkType: hard
 
@@ -13683,17 +13660,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@safe-global/safe-modules-deployments@npm:2.2.24":
-  version: 2.2.24
-  resolution: "@safe-global/safe-modules-deployments@npm:2.2.24"
-  checksum: 10/d10a39dc939f6f5522a98367eb42948befffd310d063757325a77e0e6ec60d7df6b4c63ca3a0e84bfb75b6624373a867e08372f84c2a64319f35cbce1375fffd
+"@safe-global/safe-modules-deployments@npm:3.0.12":
+  version: 3.0.12
+  resolution: "@safe-global/safe-modules-deployments@npm:3.0.12"
+  checksum: 10/54d2f2bb1748b6ecb947cdf8e49564c3435cac304852eca6562b8bfe4c627721f3365b20c2c1908a853d7470f3e6e60ed535acc37f5ad7cde44a7efd488908ba
   languageName: node
   linkType: hard
 
-"@safe-global/safe-modules-deployments@patch:@safe-global/safe-modules-deployments@npm%3A2.2.24#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-2.2.24-ab95306b7d.patch":
-  version: 2.2.24
-  resolution: "@safe-global/safe-modules-deployments@patch:@safe-global/safe-modules-deployments@npm%3A2.2.24#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-2.2.24-ab95306b7d.patch::version=2.2.24&hash=d67c99"
-  checksum: 10/c23bf129fe0c9b018e72c6061b8d49732ee7638262edb5395925c21aaaa4c5f837608501eff79db4764c56a680e33567f94b4dab3a2dd3c4e9da9442cdd3d490
+"@safe-global/safe-modules-deployments@patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch":
+  version: 3.0.12
+  resolution: "@safe-global/safe-modules-deployments@patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch::version=3.0.12&hash=7e4c45"
+  checksum: 10/302dc288c0e5b6249e5435aba652cdc7ef0b8b363de80eb52e7ee176b9dfdd1d59ac6761dd83950ad1eacb7b90573138bb271777a8f4c37c70ea3e54b9f8ae17
   languageName: node
   linkType: hard
 
@@ -13740,7 +13717,7 @@ __metadata:
   dependencies:
     "@faker-js/faker": "npm:^9.2.0"
     "@safe-global/store": "workspace:^"
-    "@safe-global/types-kit": "npm:^1.0.0"
+    "@safe-global/types-kit": "npm:^4.0.1"
     ethers: "npm:^6.13.4"
     jest: "npm:^29.7.0"
     jest-transform-stub: "npm:2.0.0"
@@ -13793,7 +13770,7 @@ __metadata:
     "@safe-global/safe-apps-provider": "npm:^0.18.5"
     "@safe-global/safe-apps-react-sdk": "npm:^4.7.2"
     "@safe-global/safe-apps-sdk": "npm:^9.1.0"
-    "@safe-global/safe-deployments": "patch:@safe-global/safe-deployments@npm%3A1.37.63#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.63-2a77b7b181.patch"
+    "@safe-global/safe-deployments": "patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch"
     "@safe-global/safe-gateway-typescript-sdk": "npm:^3.22.9"
     "@testing-library/dom": "npm:^10.4.0"
     "@testing-library/jest-dom": "npm:^6.6.3"
@@ -13834,12 +13811,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@safe-global/types-kit@npm:^1.0.0, @safe-global/types-kit@npm:^1.0.1, @safe-global/types-kit@npm:^1.0.5":
-  version: 1.0.5
-  resolution: "@safe-global/types-kit@npm:1.0.5"
+"@safe-global/types-kit@npm:4.0.1":
+  version: 4.0.1
+  resolution: "@safe-global/types-kit@npm:4.0.1"
   dependencies:
-    abitype: "npm:^1.0.2"
-  checksum: 10/732e8312458dab14557f0d08676ce2a55cb74b8296487ccacbb14564fdad44ff80ac1804ab75c73b8f21fc5ae6bc354d033ca968a6f1344e29316ec4b4018311
+    abitype: "npm:^1.2.3"
+  checksum: 10/8c8fcdb685bad4df6eba571c8e880ba17f7514d36de060b3b9a8f640328957f3ddce1c188309063576e525a5d144b1b5dcb050b84a6e299f5fef6709a4d3ef5d
   languageName: node
   linkType: hard
 
@@ -13863,9 +13840,10 @@ __metadata:
     ts-node: "npm:^10.9.2"
     typescript: "npm:~5.9.2"
   peerDependencies:
-    "@safe-global/protocol-kit": ^5.x
+    "@safe-global/protocol-kit": ^8.0.8
+    "@safe-global/safe-deployments": ^1.37.64
     "@safe-global/store": "*"
-    "@safe-global/types-kit": ^1.x
+    "@safe-global/types-kit": ^4.0.1
     ethers: ^6.x
     react-redux: ^9.1.2
   languageName: unknown
@@ -13916,15 +13894,15 @@ __metadata:
     "@reown/appkit-controllers": "npm:1.8.19"
     "@reown/walletkit": "npm:^1.2.8"
     "@rspack/plugin-react-refresh": "npm:^1.0.0"
-    "@safe-global/api-kit": "npm:^2.4.6"
-    "@safe-global/protocol-kit": "patch:@safe-global/protocol-kit@npm%3A5.2.25#~/.yarn/patches/@safe-global-protocol-kit-npm-5.2.25-13c15fafc9.patch"
+    "@safe-global/api-kit": "npm:^5.0.4"
+    "@safe-global/protocol-kit": "patch:@safe-global/protocol-kit@npm%3A8.0.8#~/.yarn/patches/@safe-global-protocol-kit-npm-8.0.8-74d5690690.patch"
     "@safe-global/safe-apps-sdk": "npm:^9.1.0"
-    "@safe-global/safe-deployments": "patch:@safe-global/safe-deployments@npm%3A1.37.63#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.63-2a77b7b181.patch"
-    "@safe-global/safe-modules-deployments": "patch:@safe-global/safe-modules-deployments@npm%3A2.2.24#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-2.2.24-ab95306b7d.patch"
+    "@safe-global/safe-deployments": "patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch"
+    "@safe-global/safe-modules-deployments": "patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch"
     "@safe-global/store": "workspace:^"
     "@safe-global/test": "workspace:^"
     "@safe-global/theme": "workspace:^"
-    "@safe-global/types-kit": "npm:^1.0.5"
+    "@safe-global/types-kit": "npm:^4.0.1"
     "@sentry/react": "npm:^7.91.0"
     "@sentry/types": "npm:^7.74.0"
     "@storybook/addon-designs": "npm:^11.0.1"
@@ -14023,7 +14001,7 @@ __metadata:
     typechain: "npm:^8.3.2"
     typescript: "npm:~5.9.2"
     typescript-plugin-css-modules: "npm:^4.2.2"
-    viem: "npm:2.21.55"
+    viem: "npm:2.52.2"
     vite: "npm:^7.3.1"
     vite-plugin-svgr: "npm:^4.5.0"
     wait-on: "npm:^9.0.3"
@@ -14062,13 +14040,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scure/base@npm:~1.2.1":
-  version: 1.2.1
-  resolution: "@scure/base@npm:1.2.1"
-  checksum: 10/f7bdd17618ccae7a74c8cbe410a235e4adbe54aa8afe4e2fb1294338aa92f6fd04b1f1f5dea60552f638b5f5e3e74902b7baf59d3954e5e42c0a36c6baa2ebe0
-  languageName: node
-  linkType: hard
-
 "@scure/bip32@npm:1.4.0":
   version: 1.4.0
   resolution: "@scure/bip32@npm:1.4.0"
@@ -14080,18 +14051,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scure/bip32@npm:1.6.0":
-  version: 1.6.0
-  resolution: "@scure/bip32@npm:1.6.0"
-  dependencies:
-    "@noble/curves": "npm:~1.7.0"
-    "@noble/hashes": "npm:~1.6.0"
-    "@scure/base": "npm:~1.2.1"
-  checksum: 10/2efb81ed9a7b8d5d35233e10abebc114544a3783a2a32b9fb60e1e9a67965b272c9d17910e1649083b69c8ceb80241b05b59dbeb7a5b18ea34e497aed3f16709
-  languageName: node
-  linkType: hard
-
-"@scure/bip32@npm:^1.5.0, @scure/bip32@npm:^1.7.0":
+"@scure/bip32@npm:1.7.0, @scure/bip32@npm:^1.5.0, @scure/bip32@npm:^1.7.0":
   version: 1.7.0
   resolution: "@scure/bip32@npm:1.7.0"
   dependencies:
@@ -14112,17 +14072,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scure/bip39@npm:1.5.0":
-  version: 1.5.0
-  resolution: "@scure/bip39@npm:1.5.0"
-  dependencies:
-    "@noble/hashes": "npm:~1.6.0"
-    "@scure/base": "npm:~1.2.1"
-  checksum: 10/b795ee31ac4c10603bf3b726cc0e5cf43834a68f05a535e0baf2162772bac100de470b4c6cf7ddbecb95d7a3fb82b8a959badced406c329ab696cd89104194bc
-  languageName: node
-  linkType: hard
-
-"@scure/bip39@npm:^1.4.0, @scure/bip39@npm:^1.6.0":
+"@scure/bip39@npm:1.6.0, @scure/bip39@npm:^1.4.0, @scure/bip39@npm:^1.6.0":
   version: 1.6.0
   resolution: "@scure/bip39@npm:1.6.0"
   dependencies:
@@ -20955,22 +20905,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"abitype@npm:1.0.7":
-  version: 1.0.7
-  resolution: "abitype@npm:1.0.7"
+"abitype@npm:1.2.3":
+  version: 1.2.3
+  resolution: "abitype@npm:1.2.3"
   peerDependencies:
     typescript: ">=5.0.4"
-    zod: ^3 >=3.22.0
+    zod: ^3.22.0 || ^4.0.0
   peerDependenciesMeta:
     typescript:
       optional: true
     zod:
       optional: true
-  checksum: 10/6c2c3390a2f90186bf0df73f20cf257dfd9b62d1eb266de6ddf362030dcbd79cd113b4110e52f7802d7b042ea8fdb7ee2f113751b883787c2d9589d56fb4273b
+  checksum: 10/94e744c2fc301b1cff59163a21b499aae0ddecdf4d3bef1579ff16b705e6f5738fd314125d791ed142487db2473d4fadcdbabb1e05e4b5d35715bc4ef35e400a
   languageName: node
   linkType: hard
 
-"abitype@npm:^1.0.2, abitype@npm:^1.0.6, abitype@npm:^1.0.9":
+"abitype@npm:^1.0.6, abitype@npm:^1.0.9":
   version: 1.1.1
   resolution: "abitype@npm:1.1.1"
   peerDependencies:
@@ -20982,6 +20932,21 @@ __metadata:
     zod:
       optional: true
   checksum: 10/3193d4e228caf606e4c915858e0af78b0b2529fc3baa149c2516379db74c0f9e2ace1999bf479a515b4f8f06d27b1cf8fca37f60b4f73a251eedd7bcac11cf89
+  languageName: node
+  linkType: hard
+
+"abitype@npm:^1.2.3":
+  version: 1.3.0
+  resolution: "abitype@npm:1.3.0"
+  peerDependencies:
+    typescript: ">=5.0.4"
+    zod: ^3.22.0 || ^4.0.0
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+    zod:
+      optional: true
+  checksum: 10/0155710d8269818a4d89e2c4f58cf2422e960ecd112b886db249519a78b098f9bc39f93fd147a9ab61689cafb196f8d10c5f8e862eb15a77f0dd69420b282c26
   languageName: node
   linkType: hard
 
@@ -31057,12 +31022,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"isows@npm:1.0.6":
-  version: 1.0.6
-  resolution: "isows@npm:1.0.6"
+"isows@npm:1.0.7":
+  version: 1.0.7
+  resolution: "isows@npm:1.0.7"
   peerDependencies:
     ws: "*"
-  checksum: 10/ab9e85b50bcc3d70aa5ec875aa2746c5daf9321cb376ed4e5434d3c2643c5d62b1f466d93a05cd2ad0ead5297224922748c31707cb4fbd68f5d05d0479dce99c
+  checksum: 10/044b949b369872882af07b60b613b5801ae01b01a23b5b72b78af80c8103bbeed38352c3e8ceff13a7834bc91fd2eb41cf91ec01d59a041d8705680e6b0ec546
   languageName: node
   linkType: hard
 
@@ -36644,23 +36609,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ox@npm:0.1.2":
-  version: 0.1.2
-  resolution: "ox@npm:0.1.2"
+"ox@npm:0.14.29":
+  version: 0.14.29
+  resolution: "ox@npm:0.14.29"
   dependencies:
-    "@adraffy/ens-normalize": "npm:^1.10.1"
-    "@noble/curves": "npm:^1.6.0"
-    "@noble/hashes": "npm:^1.5.0"
-    "@scure/bip32": "npm:^1.5.0"
-    "@scure/bip39": "npm:^1.4.0"
-    abitype: "npm:^1.0.6"
+    "@adraffy/ens-normalize": "npm:^1.11.0"
+    "@noble/ciphers": "npm:^1.3.0"
+    "@noble/curves": "npm:1.9.1"
+    "@noble/hashes": "npm:^1.8.0"
+    "@scure/bip32": "npm:^1.7.0"
+    "@scure/bip39": "npm:^1.6.0"
+    abitype: "npm:^1.2.3"
     eventemitter3: "npm:5.0.1"
   peerDependencies:
     typescript: ">=5.4.0"
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/cba00f13289599ff03cee3dbc19167c1d0f01829379d119f962b4e951ee2bf0d14491c7a45974e6a2a745117b13b22e9e4131d285e1f5247ea4e1cbc43c5c3d8
+  checksum: 10/ac267c34e63c2e2e8b7a4e64f4a3635bb11ddaa58f8f7d4140dafbf921dc61379f3c27411d110fdb97a7b9c0b4c8cc420ea2336e055cae4ab351d4708fa0112e
   languageName: node
   linkType: hard
 
@@ -40694,7 +40660,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:^7.8.5":
+"semver@npm:^7.8.0, semver@npm:^7.8.5":
   version: 7.8.5
   resolution: "semver@npm:7.8.5"
   bin:
@@ -44524,25 +44490,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"viem@npm:2.21.55":
-  version: 2.21.55
-  resolution: "viem@npm:2.21.55"
+"viem@npm:2.52.2":
+  version: 2.52.2
+  resolution: "viem@npm:2.52.2"
   dependencies:
-    "@noble/curves": "npm:1.7.0"
-    "@noble/hashes": "npm:1.6.1"
-    "@scure/bip32": "npm:1.6.0"
-    "@scure/bip39": "npm:1.5.0"
-    abitype: "npm:1.0.7"
-    isows: "npm:1.0.6"
-    ox: "npm:0.1.2"
-    webauthn-p256: "npm:0.0.10"
-    ws: "npm:8.18.0"
+    "@noble/curves": "npm:1.9.1"
+    "@noble/hashes": "npm:1.8.0"
+    "@scure/bip32": "npm:1.7.0"
+    "@scure/bip39": "npm:1.6.0"
+    abitype: "npm:1.2.3"
+    isows: "npm:1.0.7"
+    ox: "npm:0.14.29"
+    ws: "npm:8.20.1"
   peerDependencies:
     typescript: ">=5.0.4"
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/4fbcac7d9c909b3807a49a271343f60d70f0f5c42dabc7971de3bed3f619a7bdfe6e9820457477131b0c4c59e4c8de8f36d562b0642534bb35fd1b4961ba5775
+  checksum: 10/755530dd313edfc433d3c48492940871a122647e5cbed7eaffd0622064fa91aab6ae1b06617af751dcdcb4b60aac782b83f7a8d5960d77c2655a75c552d980d9
   languageName: node
   linkType: hard
 
@@ -44822,16 +44787,6 @@ __metadata:
   version: 4.2.4
   resolution: "web-vitals@npm:4.2.4"
   checksum: 10/68cd1c2625a04b26e7eab67110623396afc6c9ef8c3a76f4e780aefe5b7d4ca1691737a0b99119e1d1ca9a463c4d468c0f0090b1875b6d784589d3a4a8503313
-  languageName: node
-  linkType: hard
-
-"webauthn-p256@npm:0.0.10":
-  version: 0.0.10
-  resolution: "webauthn-p256@npm:0.0.10"
-  dependencies:
-    "@noble/curves": "npm:^1.4.0"
-    "@noble/hashes": "npm:^1.4.0"
-  checksum: 10/dde2b6313b6a0f20996f7ee90181258fc7685bfff401df7d904578da75b374f25d5b9c1189cd2fcec30625b1f276b393188d156d49783f0611623cd713bb5b09
   languageName: node
   linkType: hard
 
@@ -45600,9 +45555,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:8.18.0":
-  version: 8.18.0
-  resolution: "ws@npm:8.18.0"
+"ws@npm:8.20.1":
+  version: 8.20.1
+  resolution: "ws@npm:8.20.1"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ">=5.0.2"
@@ -45611,7 +45566,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 10/70dfe53f23ff4368d46e4c0b1d4ca734db2c4149c6f68bc62cb16fc21f753c47b35fcc6e582f3bdfba0eaeb1c488cddab3c2255755a5c3eecb251431e42b3ff6
+  checksum: 10/8c4d2b06dc65381b6bfab1f2e584275dabd30a99a5ce058b4dc76f3d03fad1921cef3a21d8f53127d30a808cfd1864aa2fe6890a5d43359f682457315baec873
   languageName: node
   linkType: hard
 

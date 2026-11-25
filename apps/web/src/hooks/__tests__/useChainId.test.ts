@@ -95,4 +95,30 @@ describe('useChainId hook', () => {
     const { result } = renderHook(() => useChainId())
     expect(result.current).toBe('1337')
   })
+
+  it('should prefer the CGW chain over the EIP-3770 list when both know the shortName', () => {
+    ;(useParams as any).mockImplementation(() => ({
+      safe: 'alpen:0x0000000000000000000000000000000000000000',
+    }))
+
+    jest.spyOn(useChains, 'default').mockImplementation(() => ({
+      configs: [{ chainId: '29032', shortName: 'alpen' } as Chain],
+    }))
+
+    const { result } = renderHook(() => useChainId())
+    expect(result.current).toBe('29032')
+  })
+
+  it('should resolve a shortName missing in CGW from the EIP-3770 list', () => {
+    ;(useParams as any).mockImplementation(() => ({
+      chain: 'trx',
+    }))
+
+    jest.spyOn(useChains, 'default').mockImplementation(() => ({
+      configs: [{ chainId: '1', shortName: 'eth' } as Chain],
+    }))
+
+    const { result } = renderHook(() => useChainId())
+    expect(result.current).toBe('728126428')
+  })
 })

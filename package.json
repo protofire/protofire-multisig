@@ -19,6 +19,11 @@
     "postinstall": "husky"
   },
   "resolutions": {
+    "@safe-global/types-kit": "4.0.1",
+    "@safe-global/safe-deployments": "patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch",
+    "@safe-global/safe-modules-deployments": "patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch",
+    "@safe-global/protocol-kit": "patch:@safe-global/protocol-kit@npm%3A8.0.8#~/.yarn/patches/@safe-global-protocol-kit-npm-8.0.8-74d5690690.patch",
+    "@safe-global/api-kit": "5.0.4",
     "@ledgerhq/context-module/ethers": "6.14.3",
     "@gnosis.pm/zodiac/ethers": "6.14.3",
     "@ledgerhq/device-signer-kit-ethereum/ethers": "6.14.3",
@@ -26,17 +31,17 @@
     "@ethersproject/signing-key/elliptic": "^6.6.1",
     "stylus": "0.64.0",
     "sharp": "0.35.4",
-    "viem": "2.21.55",
+    "viem": "2.52.2",
     "webpack": "5.97.1",
-    "@safe-global/safe-deployments@npm:^1.37.51": "patch:@safe-global/safe-deployments@npm%3A1.37.63#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.63-2a77b7b181.patch",
-    "@safe-global/safe-modules-deployments@npm:^2.2.23": "patch:@safe-global/safe-modules-deployments@npm%3A2.2.24#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-2.2.24-ab95306b7d.patch",
-    "@safe-global/protocol-kit@npm:^5.1.1": "patch:@safe-global/protocol-kit@npm%3A5.2.25#~/.yarn/patches/@safe-global-protocol-kit-npm-5.2.25-13c15fafc9.patch",
     "@walletconnect/core": "2.25.0",
     "@walletconnect/ethereum-provider": "2.25.0",
     "@walletconnect/sign-client": "2.25.0",
     "@walletconnect/types": "2.25.0",
     "@walletconnect/universal-provider": "2.25.0",
-    "@walletconnect/utils": "2.25.0"
+    "@walletconnect/utils": "2.25.0",
+    "@safe-global/protocol-kit@npm:^8.0.8": "patch:@safe-global/protocol-kit@npm%3A8.0.8#~/.yarn/patches/@safe-global-protocol-kit-npm-8.0.8-74d5690690.patch",
+    "@safe-global/safe-deployments@npm:^1.37.64": "patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch",
+    "@safe-global/safe-modules-deployments@npm:^3.0.11": "patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch"
   },
   "devDependencies": {
     "@storybook/builder-webpack5": "^10.2.6",

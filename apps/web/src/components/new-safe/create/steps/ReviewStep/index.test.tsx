@@ -14,6 +14,7 @@ import * as useWallet from '@/hooks/wallets/useWallet'
 import { type ConnectedWallet } from '@/hooks/wallets/useOnboard'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { LATEST_SAFE_VERSION } from '@safe-global/utils/config/constants'
+import { getLatestSafeVersion } from '@safe-global/utils/utils/chains'
 import { type SafeVersion } from '@safe-global/types-kit'
 import * as creationLogic from '@/components/new-safe/create/logic'
 import * as wallets from '@/utils/wallets'
@@ -74,7 +75,7 @@ describe('ReviewStep', () => {
           threshold: 1,
           owners: [{ name: '', address: '0x1234567890123456789012345678901234567890' }],
           saltNonce: 1000,
-          safeVersion: LATEST_SAFE_VERSION as SafeVersion,
+          safeVersion: getLatestSafeVersion(chain),
         }}
         onSubmit={onSubmit}
         onBack={jest.fn()}

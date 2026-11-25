@@ -27,7 +27,7 @@ export const useUrlChainId = (): string | undefined => {
 
   if (!shortName) return undefined
 
-  return chains[shortName] || configs.find((item) => item.shortName === shortName)?.chainId
+  return configs.find((item) => item.shortName === shortName)?.chainId || chains[shortName]
 }
 
 const useWalletChainId = (): string | undefined => {

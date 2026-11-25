@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { SafeTransaction } from '@safe-global/types-kit'
-import EthSafeTransaction from '@safe-global/protocol-kit/dist/src/utils/transactions/SafeTransaction'
+import { EthSafeTransaction } from '@safe-global/protocol-kit'
 import SafeTxProvider, { SafeTxContext } from '../SafeTxProvider'
 import { NO_FEE_FIELDS } from '@/services/tx/gasTokenFee'
 

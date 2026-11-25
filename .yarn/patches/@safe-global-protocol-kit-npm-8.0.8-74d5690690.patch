@@ -1,0 +1,154 @@
+diff --git a/dist/cjs/src/index.cjs b/dist/cjs/src/index.cjs
+index 039bc4671ed5bd65ca9df663434591aab3df81cf..63ff0b75cbaccf1de968f8c5039c5a8f8f53ee27 100644
+--- a/dist/cjs/src/index.cjs
++++ b/dist/cjs/src/index.cjs
+@@ -839,7 +839,22 @@ var networks = [
+   { chainId: 37714555429n, shortName: "xaitestnet" },
+   { chainId: 88153591557n, shortName: "arb-blueberry" },
+   { chainId: 123420000220n, shortName: "fluence-stage" },
+-  { chainId: 920637907288165n, shortName: "kkrt-starknet-sepolia" }
++  { chainId: 920637907288165n, shortName: "kkrt-starknet-sepolia" },
++  { chainId: 484n, shortName: "camp" },
++  { chainId: 714n, shortName: "eden" },
++  { chainId: 784n, shortName: "ritual" },
++  { chainId: 904n, shortName: "ault" },
++  { chainId: 1155n, shortName: "intuition-mainnet" },
++  { chainId: 2288n, shortName: "moca" },
++  { chainId: 3223n, shortName: "xo-network" },
++  { chainId: 4114n, shortName: "citrea-mainnet" },
++  { chainId: 10904n, shortName: "ault-testnet" },
++  { chainId: 20310n, shortName: "alpen3" },
++  { chainId: 29032n, shortName: "alpen" },
++  { chainId: 69000n, shortName: "anime" },
++  { chainId: 72957n, shortName: "RLS" },
++  { chainId: 728126428n, shortName: "trx" },
++  { chainId: 2494104990n, shortName: "trx-shasta" }
+ ];
+ try {
+   if (process.env.TEST_NETWORK === "hardhat") {
+@@ -1312,13 +1327,22 @@ var adjustVInSignature = async (signingMethod, signature, safeTxHash, signerAddr
+   signature = signature.slice(0, -2) + signatureV.toString(16);
+   return signature;
+ };
++// TRON_CHAIN_SIGNATURE: exception belongs to the provider, not the Ethereum validator.
++async function adjustVForTron(safeProvider, ...args) {
++  const signature = args[1];
++  if (/^0x[0-9a-f]{128}(3a|3b)$/i.test(signature) &&
++      ["728126428","2494104990"].includes((await safeProvider.getChainId()).toString())) {
++    return signature;
++  }
++  return adjustVInSignature(...args);
++}
+ async function generateSignature(safeProvider, hash) {
+   const signerAddress = await safeProvider.getSignerAddress();
+   if (!signerAddress) {
+     throw new Error("SafeProvider must be initialized with a signer to use this method");
+   }
+   let signature = await safeProvider.signMessage(hash);
+-  signature = await adjustVInSignature(import_types_kit.SigningMethod.ETH_SIGN, signature, hash, signerAddress);
++  signature = await adjustVForTron(safeProvider, import_types_kit.SigningMethod.ETH_SIGN, signature, hash, signerAddress);
+   return new EthSafeSignature(signerAddress, signature);
+ }
+ async function generateEIP712Signature(safeProvider, safeEIP712Args, methodVersion) {
+@@ -1327,7 +1351,7 @@ async function generateEIP712Signature(safeProvider, safeEIP712Args, methodVersi
+     throw new Error("SafeProvider must be initialized with a signer to use this method");
+   }
+   let signature = await safeProvider.signTypedData(safeEIP712Args, methodVersion);
+-  signature = await adjustVInSignature(import_types_kit.SigningMethod.ETH_SIGN_TYPED_DATA, signature);
++  signature = await adjustVForTron(safeProvider, import_types_kit.SigningMethod.ETH_SIGN_TYPED_DATA, signature);
+   return new EthSafeSignature(signerAddress, signature);
+ }
+ var buildContractSignature = async (signatures, signerSafeAddress) => {
+@@ -6768,7 +6792,15 @@ var memoizedGetSafeContract = createMemoizedFunction(
+     deploymentType
+   })
+ );
++// TRON_VERSION_OVERRIDE: use the 1.4.1 SDK ABI and addresses for the Tron 1.5.0 fork
+ async function getSafeContractVersion(safeProvider, safeAddress) {
++  const version = await getSafeContractVersionUnpatched(safeProvider, safeAddress);
++  if (version === "1.5.0" && ["728126428","2494104990"].includes((await safeProvider.getChainId()).toString())) {
++    return "1.4.1";
++  }
++  return version;
++}
++async function getSafeContractVersionUnpatched(safeProvider, safeAddress) {
+   return await safeProvider.readContract({
+     address: safeAddress,
+     abi: (0, import_viem13.parseAbi)(["function VERSION() view returns (string)"]),
+diff --git a/dist/esm/src/index.mjs b/dist/esm/src/index.mjs
+index 80544e9004a80836a4bf57b1d0fa2d8159878289..b225b32811f2f1da7f2b3f7a130ff30b46e4223d 100644
+--- a/dist/esm/src/index.mjs
++++ b/dist/esm/src/index.mjs
+@@ -770,7 +770,22 @@ var networks = [
+   { chainId: 37714555429n, shortName: "xaitestnet" },
+   { chainId: 88153591557n, shortName: "arb-blueberry" },
+   { chainId: 123420000220n, shortName: "fluence-stage" },
+-  { chainId: 920637907288165n, shortName: "kkrt-starknet-sepolia" }
++  { chainId: 920637907288165n, shortName: "kkrt-starknet-sepolia" },
++  { chainId: 484n, shortName: "camp" },
++  { chainId: 714n, shortName: "eden" },
++  { chainId: 784n, shortName: "ritual" },
++  { chainId: 904n, shortName: "ault" },
++  { chainId: 1155n, shortName: "intuition-mainnet" },
++  { chainId: 2288n, shortName: "moca" },
++  { chainId: 3223n, shortName: "xo-network" },
++  { chainId: 4114n, shortName: "citrea-mainnet" },
++  { chainId: 10904n, shortName: "ault-testnet" },
++  { chainId: 20310n, shortName: "alpen3" },
++  { chainId: 29032n, shortName: "alpen" },
++  { chainId: 69000n, shortName: "anime" },
++  { chainId: 72957n, shortName: "RLS" },
++  { chainId: 728126428n, shortName: "trx" },
++  { chainId: 2494104990n, shortName: "trx-shasta" }
+ ];
+ try {
+   if (process.env.TEST_NETWORK === "hardhat") {
+@@ -1253,13 +1268,22 @@ var adjustVInSignature = async (signingMethod, signature, safeTxHash, signerAddr
+   signature = signature.slice(0, -2) + signatureV.toString(16);
+   return signature;
+ };
++// TRON_CHAIN_SIGNATURE: exception belongs to the provider, not the Ethereum validator.
++async function adjustVForTron(safeProvider, ...args) {
++  const signature = args[1];
++  if (/^0x[0-9a-f]{128}(3a|3b)$/i.test(signature) &&
++      ["728126428","2494104990"].includes((await safeProvider.getChainId()).toString())) {
++    return signature;
++  }
++  return adjustVInSignature(...args);
++}
+ async function generateSignature(safeProvider, hash) {
+   const signerAddress = await safeProvider.getSignerAddress();
+   if (!signerAddress) {
+     throw new Error("SafeProvider must be initialized with a signer to use this method");
+   }
+   let signature = await safeProvider.signMessage(hash);
+-  signature = await adjustVInSignature(SigningMethod.ETH_SIGN, signature, hash, signerAddress);
++  signature = await adjustVForTron(safeProvider, SigningMethod.ETH_SIGN, signature, hash, signerAddress);
+   return new EthSafeSignature(signerAddress, signature);
+ }
+ async function generateEIP712Signature(safeProvider, safeEIP712Args, methodVersion) {
+@@ -1268,7 +1292,7 @@ async function generateEIP712Signature(safeProvider, safeEIP712Args, methodVersi
+     throw new Error("SafeProvider must be initialized with a signer to use this method");
+   }
+   let signature = await safeProvider.signTypedData(safeEIP712Args, methodVersion);
+-  signature = await adjustVInSignature(SigningMethod.ETH_SIGN_TYPED_DATA, signature);
++  signature = await adjustVForTron(safeProvider, SigningMethod.ETH_SIGN_TYPED_DATA, signature);
+   return new EthSafeSignature(signerAddress, signature);
+ }
+ var buildContractSignature = async (signatures, signerSafeAddress) => {
+@@ -6830,7 +6854,15 @@ var memoizedGetSafeContract = createMemoizedFunction(
+     deploymentType
+   })
+ );
++// TRON_VERSION_OVERRIDE: use the 1.4.1 SDK ABI and addresses for the Tron 1.5.0 fork
+ async function getSafeContractVersion(safeProvider, safeAddress) {
++  const version = await getSafeContractVersionUnpatched(safeProvider, safeAddress);
++  if (version === "1.5.0" && ["728126428","2494104990"].includes((await safeProvider.getChainId()).toString())) {
++    return "1.4.1";
++  }
++  return version;
++}
++async function getSafeContractVersionUnpatched(safeProvider, safeAddress) {
+   return await safeProvider.readContract({
+     address: safeAddress,
+     abi: parseAbi4(["function VERSION() view returns (string)"]),

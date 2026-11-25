@@ -1,5 +1,7 @@
 import { faker } from '@faker-js/faker'
 import type { TransactionData } from '@safe-global/store/gateway/AUTO_GENERATED/transactions'
+import { getSafeMigrationDeployment } from '@safe-global/safe-deployments'
+import { Safe_migration__factory } from '@safe-global/utils/types/contracts'
 
 export const mockUpdateSafeTxData: TransactionData = {
   hexData: '0x',
@@ -46,5 +48,18 @@ export const mockUnknownContractTxData: TransactionData = {
   value: '0',
   operation: 0,
   trustedDelegateCallTarget: null,
+  addressInfoIndex: null,
+}
+
+export const mockMigrateTo150TxData: TransactionData = {
+  hexData: Safe_migration__factory.createInterface().encodeFunctionData('migrateSingleton'),
+  to: {
+    value: getSafeMigrationDeployment({ version: '1.5.0' })?.defaultAddress ?? faker.finance.ethereumAddress(),
+    name: 'SafeMigration',
+    logoUri: null,
+  },
+  value: '0',
+  operation: 1,
+  trustedDelegateCallTarget: true,
   addressInfoIndex: null,
 }
