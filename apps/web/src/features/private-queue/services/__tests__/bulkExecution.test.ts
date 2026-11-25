@@ -1,7 +1,7 @@
 import { Interface, Wallet, getAddress, type Eip1193Provider } from 'ethers'
 import type Safe from '@safe-global/protocol-kit'
 import { EthSafeTransaction, type MultiSendCallOnlyContractImplementationType } from '@safe-global/protocol-kit'
-import { decodeMultiSendData, encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { decodeMultiSendData, encodeMultiSendData } from '@safe-global/protocol-kit'
 import { getMultiSendCallOnlyDeployments, getSafeSingletonDeployment } from '@safe-global/safe-deployments'
 import type { SafeTransaction, SafeTransactionData } from '@safe-global/types-kit'
 import { setSafeSDK } from '@/hooks/coreSDK/safeCoreSDK'

@@ -1,5 +1,5 @@
 import { Interface, type Eip1193Provider } from 'ethers'
-import { encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { encodeMultiSendData } from '@safe-global/protocol-kit'
 import { OperationType, type MetaTransactionData, type SafeTransaction } from '@safe-global/types-kit'
 import type { ExtendedSafeInfo } from '@safe-global/store/slices/SafeInfo/types'
 import { sameAddress } from '@safe-global/utils/utils/addresses'

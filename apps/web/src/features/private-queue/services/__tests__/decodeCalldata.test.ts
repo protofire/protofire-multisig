@@ -1,5 +1,5 @@
 import { Interface, getAddress } from 'ethers'
-import { encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { encodeMultiSendData } from '@safe-global/protocol-kit'
 import type { DecodedCall, PrivateSafeTxData } from '../../types'
 import { decodePrivateCalldata } from '../decodeCalldata'
 

@@ -1,6 +1,6 @@
 import { Interface } from 'ethers'
 import type { FunctionFragment, Result } from 'ethers'
-import { decodeMultiSendData, encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { decodeMultiSendData, encodeMultiSendData } from '@safe-global/protocol-kit'
 import { isMultiSendCalldata } from '@/utils/transaction-calldata'
 import type { DecodedCall, DecodedParam, PrivateSafeTxData } from '../types'
 

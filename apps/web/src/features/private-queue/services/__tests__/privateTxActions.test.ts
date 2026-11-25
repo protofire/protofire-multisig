@@ -1,7 +1,7 @@
 import { Wallet, type Eip1193Provider } from 'ethers'
 import type Safe from '@safe-global/protocol-kit'
 import { EthSafeSignature, EthSafeTransaction } from '@safe-global/protocol-kit'
-import { calculateSafeTransactionHash } from '@safe-global/protocol-kit/dist/src/utils'
+import { calculateSafeTransactionHash } from '@safe-global/protocol-kit'
 import type { SafeTransaction, SafeTransactionData } from '@safe-global/types-kit'
 import { setSafeSDK } from '@/hooks/coreSDK/safeCoreSDK'
 import * as txSender from '@/services/tx/tx-sender'

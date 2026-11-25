@@ -1,5 +1,5 @@
 import { Interface, getAddress } from 'ethers'
-import { encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { encodeMultiSendData } from '@safe-global/protocol-kit'
 import { EthSafeTransaction } from '@safe-global/protocol-kit'
 import { OperationType, type SafeTransactionData } from '@safe-global/types-kit'
 import { Operation } from '@safe-global/store/gateway/types'

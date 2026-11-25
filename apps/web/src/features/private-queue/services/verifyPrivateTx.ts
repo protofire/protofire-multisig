@@ -1,5 +1,5 @@
 import { getBytes, hashMessage, recoverAddress } from 'ethers'
-import { calculateSafeTransactionHash } from '@safe-global/protocol-kit/dist/src/utils'
+import { calculateSafeTransactionHash } from '@safe-global/protocol-kit'
 import type { PrivateTxLinkPayload, PrivateTxVerification, SignatureCheck } from '../types'
 
 type SignatureKind = 'eip712' | 'eth-sign' | 'unsupported' | 'invalid'

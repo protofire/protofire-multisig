@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Interface } from 'ethers'
 import { faker } from '@faker-js/faker'
-import { encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { encodeMultiSendData } from '@safe-global/protocol-kit'
 import { checksumAddress } from '@safe-global/utils/utils/addresses'
 import { createMockStory } from '@/stories/mocks'
 import type { PrivateSafeTxData } from '../../types'

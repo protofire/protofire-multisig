@@ -1,4 +1,4 @@
-import { decodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { decodeMultiSendData } from '@safe-global/protocol-kit'
 import { OperationType, type SafeTransaction, type SafeTransactionData } from '@safe-global/types-kit'
 import type { BaseDataDecoded, MultiSend } from '@safe-global/store/gateway/AUTO_GENERATED/transactions'
 import { Operation } from '@safe-global/store/gateway/types'

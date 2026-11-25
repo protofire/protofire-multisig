@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { faker } from '@faker-js/faker'
 import { Interface } from 'ethers'
-import { encodeMultiSendData } from '@safe-global/protocol-kit/dist/src/utils'
+import { encodeMultiSendData } from '@safe-global/protocol-kit'
 import { checksumAddress } from '@safe-global/utils/utils/addresses'
 import { server } from '@/tests/server'
 import { GATEWAY_URL } from '@/config/gateway'
