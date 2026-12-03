@@ -283,7 +283,11 @@ export function generateMuiTheme(mode: PaletteMode): Theme {
       MuiToggleButton: { styleOverrides: { root: { textTransform: 'none' } } },
       MuiChip: {
         styleOverrides: {
-          colorSuccess: ({ theme }) => ({ backgroundColor: theme.palette.success.background, height: '24px' }),
+          colorSuccess: ({ theme }) => ({
+            backgroundColor: theme.palette.success.background,
+            color: theme.palette.text.primary,
+            height: '24px',
+          }),
           //@ts-ignore this is not detected even though it is declared in web app
           sizeTiny: {
             fontSize: '11px',
@@ -432,7 +436,10 @@ export function generateMuiTheme(mode: PaletteMode): Theme {
               '&.Mui-checked': {
                 transform: 'translateX(12px)',
                 color: '#FFFFFF',
-                '& + .MuiSwitch-track': { opacity: 1, backgroundColor: theme.palette.primary.main },
+                '& + .MuiSwitch-track': {
+                  opacity: 1,
+                  backgroundColor: isDarkMode ? theme.palette.primary.main : theme.palette.secondary.main,
+                },
               },
               '&.Mui-disabled .MuiSwitch-thumb': { color: theme.palette.text.disabled },
               '&.Mui-disabled + .MuiSwitch-track': { opacity: isDarkMode ? 0.3 : 0.7 },
@@ -447,7 +454,7 @@ export function generateMuiTheme(mode: PaletteMode): Theme {
             '& .MuiSwitch-track': {
               borderRadius: 16 / 2,
               opacity: 1,
-              backgroundColor: theme.palette.primary.light,
+              backgroundColor: isDarkMode ? theme.palette.border.main : theme.palette.primary.light,
               // backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.35)' : 'rgba(0, 0, 0, 0.25)',
               boxSizing: 'border-box',
             },
