@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { SvgIcon, Typography } from '@mui/material'
 import GitHubIcon from '@mui/icons-material/GitHub'
+import TelegramIcon from '@mui/icons-material/Telegram'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import css from './styles.module.css'
@@ -13,7 +14,7 @@ import { HELP_CENTER_URL } from '@safe-global/utils/config/constants'
 import { BRAND_NAME, IS_PRODUCTION, COMMIT_HASH } from '@/config/constants'
 import ProtofireLogo from '@/public/images/protofire.svg'
 import { darkPalette } from '@safe-global/theme'
-import { PROTOFIRE_SUPPORT_LINK } from '@/config/constants.extra'
+import { PROTOFIRE_SUPPORT_LINK, PROTOFIRE_TELEGRAM_LINK } from '@/config/constants.extra'
 import type { FooterProps } from './footer.type'
 
 const footerPages = [
@@ -112,6 +113,12 @@ const Footer: React.FC<FooterProps> = ({
             <li>
               <ExternalLink href={PROTOFIRE_SUPPORT_LINK} noIcon sx={{ span: { textDecoration: 'underline' } }}>
                 Help
+              </ExternalLink>
+            </li>
+            <li>
+              <ExternalLink href={PROTOFIRE_TELEGRAM_LINK} noIcon>
+                <SvgIcon component={TelegramIcon} inheritViewBox fontSize="inherit" sx={{ mr: 0.5 }} />
+                Telegram
               </ExternalLink>
             </li>
           </>
