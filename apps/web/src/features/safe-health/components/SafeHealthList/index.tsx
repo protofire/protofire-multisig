@@ -81,10 +81,10 @@ const HomeRow = ({ check }: { check: HealthCheck }): ReactElement => (
     }}
   >
     <StatusIcon status={check.status} />
-    <Typography variant="body2" fontWeight={700}>
+    <Typography variant="body2" fontWeight={700} sx={{ flexShrink: 0 }}>
       {check.title}
     </Typography>
-    <Typography variant="body2" color="text.secondary">
+    <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto', textAlign: 'right' }}>
       {check.summary}
     </Typography>
   </RowLink>

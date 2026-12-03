@@ -6,7 +6,7 @@ import { privateSafeKey } from '../../../utils/safeKey'
 import PrivateQueueSettings from '../index'
 
 const DESCRIPTION =
-  'New transactions are not sent to our servers. You pass them to co-owners as private links. Every co-owner must turn this on in their browser.'
+  'New transactions are not sent to our servers. You pass them to co-owners as private links. Every co-owner must turn this on by switching on the toggle below.'
 
 const renderSettings = (overrides: { deployed?: boolean; version?: string | null } = {}, isLinksMode = false) => {
   const safe = extendedSafeInfoBuilder()

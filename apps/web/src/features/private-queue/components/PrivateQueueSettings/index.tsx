@@ -26,7 +26,7 @@ const PrivateQueueSettings = (): ReactElement => {
         <Grid item xs>
           <Typography mb={2}>
             New transactions are not sent to our servers. You pass them to co-owners as private links. Every co-owner
-            must turn this on in their browser.
+            must turn this on by switching on the toggle below.
           </Typography>
           <FormControlLabel
             control={

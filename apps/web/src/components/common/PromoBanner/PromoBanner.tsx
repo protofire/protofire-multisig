@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import type { AnalyticsEvent } from '@/services/analytics'
 import { trackEvent, MixpanelEventParams } from '@/services/analytics'
 
-const DEFAULT_BACKGROUND = 'linear-gradient(90deg, #b0ffc9, #d7f6ff)'
+const DEFAULT_BACKGROUND = 'linear-gradient(90deg, #ffd9b8, #fff4eb)'
 
 export interface PromoBannerProps {
   title: string
