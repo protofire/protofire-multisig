@@ -1,8 +1,8 @@
 diff --git a/dist/assets/v1.3.0/compatibility_fallback_handler.json b/dist/assets/v1.3.0/compatibility_fallback_handler.json
-index 34c2c1d19c7e1ff1cb6bd136a56c8c31d75135d6..157d0fe6f9ba3636feb397a7445eb40a5d32b6fc 100644
+index 34c2c1d19c7e1ff1cb6bd136a56c8c31d75135d6..ebddc3918fadf66b6993a4ea8165c48f95a99fac 100644
 --- a/dist/assets/v1.3.0/compatibility_fallback_handler.json
 +++ b/dist/assets/v1.3.0/compatibility_fallback_handler.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -25,15 +25,16 @@ index 34c2c1d19c7e1ff1cb6bd136a56c8c31d75135d6..157d0fe6f9ba3636feb397a7445eb40a
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/create_call.json b/dist/assets/v1.3.0/create_call.json
-index f9ccf2741472c3bffd9e616dec786da12f593405..577b18ba36c1e4c0a304a5377e070b7aceaba020 100644
+index f9ccf2741472c3bffd9e616dec786da12f593405..9fc6bb8002b95450d18b34702c12b78fbd90c19f 100644
 --- a/dist/assets/v1.3.0/create_call.json
 +++ b/dist/assets/v1.3.0/create_call.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -56,15 +57,16 @@ index f9ccf2741472c3bffd9e616dec786da12f593405..577b18ba36c1e4c0a304a5377e070b7a
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/gnosis_safe.json b/dist/assets/v1.3.0/gnosis_safe.json
-index 58b911ae8c077ddfe4d15a96b1b224c65e883c3e..51cc7dfa8a9e231f4583f93a4209ef97f2c0bc81 100644
+index 58b911ae8c077ddfe4d15a96b1b224c65e883c3e..2d62bb389b5f35696c52c7f2935c09ba1ad23018 100644
 --- a/dist/assets/v1.3.0/gnosis_safe.json
 +++ b/dist/assets/v1.3.0/gnosis_safe.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -87,15 +89,16 @@ index 58b911ae8c077ddfe4d15a96b1b224c65e883c3e..51cc7dfa8a9e231f4583f93a4209ef97
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/gnosis_safe_l2.json b/dist/assets/v1.3.0/gnosis_safe_l2.json
-index 4ecfb2b69932c6b90914561aed19173653007389..75cc49a515be196215de4e569916c06cf15ae2f3 100644
+index 4ecfb2b69932c6b90914561aed19173653007389..630bc58b26d654655682da9b452ea0684f54ba86 100644
 --- a/dist/assets/v1.3.0/gnosis_safe_l2.json
 +++ b/dist/assets/v1.3.0/gnosis_safe_l2.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -118,15 +121,16 @@ index 4ecfb2b69932c6b90914561aed19173653007389..75cc49a515be196215de4e569916c06c
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/multi_send.json b/dist/assets/v1.3.0/multi_send.json
-index 4fd8a79a51070715274bb168ce3e11ce5d8f9a67..8289d8291c1e4271c52d607a8fec72bfbac3e42d 100644
+index 4fd8a79a51070715274bb168ce3e11ce5d8f9a67..cced742cb59d4348870f26f992f3ba09d0af1b89 100644
 --- a/dist/assets/v1.3.0/multi_send.json
 +++ b/dist/assets/v1.3.0/multi_send.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -149,15 +153,16 @@ index 4fd8a79a51070715274bb168ce3e11ce5d8f9a67..8289d8291c1e4271c52d607a8fec72bf
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/multi_send_call_only.json b/dist/assets/v1.3.0/multi_send_call_only.json
-index fab646ce1f402500f9dbcfa7455c932da82d4e4a..85594f3b4eb0b84d661031786a3a85dfb45a8f02 100644
+index fab646ce1f402500f9dbcfa7455c932da82d4e4a..49627fc644818303aabc4b036c29020daff8bfec 100644
 --- a/dist/assets/v1.3.0/multi_send_call_only.json
 +++ b/dist/assets/v1.3.0/multi_send_call_only.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -180,15 +185,16 @@ index fab646ce1f402500f9dbcfa7455c932da82d4e4a..85594f3b4eb0b84d661031786a3a85df
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/proxy_factory.json b/dist/assets/v1.3.0/proxy_factory.json
-index 9ac744676396e5e8803cebf74f198d0e2964dbe1..e791bb32cfe0b49d4f4ea0543b9a4316b25460db 100644
+index 9ac744676396e5e8803cebf74f198d0e2964dbe1..1e0158ecf9e88cb6f1c1721ad671c0ae760fd9a6 100644
 --- a/dist/assets/v1.3.0/proxy_factory.json
 +++ b/dist/assets/v1.3.0/proxy_factory.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -211,15 +217,16 @@ index 9ac744676396e5e8803cebf74f198d0e2964dbe1..e791bb32cfe0b49d4f4ea0543b9a4316
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/sign_message_lib.json b/dist/assets/v1.3.0/sign_message_lib.json
-index d4c0c9b769341984010b16d5d7ccc7b9456798d6..9bbeafec026caf7e0ab1297c804f3c2118311003 100644
+index d4c0c9b769341984010b16d5d7ccc7b9456798d6..1585f1b776ec70f9a5e5edb230f2fde35c6c0003 100644
 --- a/dist/assets/v1.3.0/sign_message_lib.json
 +++ b/dist/assets/v1.3.0/sign_message_lib.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -242,15 +249,16 @@ index d4c0c9b769341984010b16d5d7ccc7b9456798d6..9bbeafec026caf7e0ab1297c804f3c21
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.3.0/simulate_tx_accessor.json b/dist/assets/v1.3.0/simulate_tx_accessor.json
-index 88dabafaac3b0c64703509aaa1e933c97b11468d..77bf42e3d3eb90d3429740367c6891f97bb6c77e 100644
+index 88dabafaac3b0c64703509aaa1e933c97b11468d..0c8c2b52b2cc09cdba7e9be571ad2e7eaa708ff9 100644
 --- a/dist/assets/v1.3.0/simulate_tx_accessor.json
 +++ b/dist/assets/v1.3.0/simulate_tx_accessor.json
-@@ -459,7 +459,25 @@
+@@ -459,7 +459,26 @@
          "11297108109": "canonical",
          "37714555429": "canonical",
          "88153591557": ["canonical", "eip155"],
@@ -273,12 +281,13 @@ index 88dabafaac3b0c64703509aaa1e933c97b11468d..77bf42e3d3eb90d3429740367c6891f9
 +        "72957": ["eip155", "canonical"],
 +        "91342": ["eip155", "canonical"],
 +        "98866": ["eip155", "canonical"],
-+        "1440000": ["eip155", "canonical"]
++        "1440000": ["eip155", "canonical"],
++        "99901": ["canonical", "eip155"]
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/compatibility_fallback_handler.json b/dist/assets/v1.4.1/compatibility_fallback_handler.json
-index b52f676efc5ee5f8608373cde800e32012e1cd82..69a6765955bfaa7fd62e38d0e45d7d170ba1df29 100644
+index b52f676efc5ee5f8608373cde800e32012e1cd82..848fd702cf1c44b3a600b47a0a07e5cd80b0cbdb 100644
 --- a/dist/assets/v1.4.1/compatibility_fallback_handler.json
 +++ b/dist/assets/v1.4.1/compatibility_fallback_handler.json
 @@ -10,6 +10,16 @@
@@ -298,7 +307,7 @@ index b52f676efc5ee5f8608373cde800e32012e1cd82..69a6765955bfaa7fd62e38d0e45d7d17
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -322,12 +331,13 @@ index b52f676efc5ee5f8608373cde800e32012e1cd82..69a6765955bfaa7fd62e38d0e45d7d17
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/create_call.json b/dist/assets/v1.4.1/create_call.json
-index 6c59cd99ba3c25140853d3c7719f3a05ae11c05d..5d9701965477649bf27673a5765fad95daa036a8 100644
+index 6c59cd99ba3c25140853d3c7719f3a05ae11c05d..f972aead615979138580a969269da26265eaffa2 100644
 --- a/dist/assets/v1.4.1/create_call.json
 +++ b/dist/assets/v1.4.1/create_call.json
 @@ -10,6 +10,16 @@
@@ -347,7 +357,7 @@ index 6c59cd99ba3c25140853d3c7719f3a05ae11c05d..5d9701965477649bf27673a5765fad95
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -371,12 +381,13 @@ index 6c59cd99ba3c25140853d3c7719f3a05ae11c05d..5d9701965477649bf27673a5765fad95
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/multi_send.json b/dist/assets/v1.4.1/multi_send.json
-index 7d4e7e2ba67377bb42b0a50a5eefb8850c0825e1..4fcbbf788d43307c7ebad6a255f178cab3d1235c 100644
+index 7d4e7e2ba67377bb42b0a50a5eefb8850c0825e1..12bc986afb72bd8f956ea83980c321faf5ee3c07 100644
 --- a/dist/assets/v1.4.1/multi_send.json
 +++ b/dist/assets/v1.4.1/multi_send.json
 @@ -10,6 +10,16 @@
@@ -396,7 +407,7 @@ index 7d4e7e2ba67377bb42b0a50a5eefb8850c0825e1..4fcbbf788d43307c7ebad6a255f178ca
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -420,12 +431,13 @@ index 7d4e7e2ba67377bb42b0a50a5eefb8850c0825e1..4fcbbf788d43307c7ebad6a255f178ca
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/multi_send_call_only.json b/dist/assets/v1.4.1/multi_send_call_only.json
-index 35396062691c6be522287c8b756712a8c3f2ac81..9b20d81ad63c9b3a8e9d9c9448fa1498008c8e25 100644
+index 35396062691c6be522287c8b756712a8c3f2ac81..de4e00b847115bd84487013eb5282ae609aa76ca 100644
 --- a/dist/assets/v1.4.1/multi_send_call_only.json
 +++ b/dist/assets/v1.4.1/multi_send_call_only.json
 @@ -10,6 +10,16 @@
@@ -445,7 +457,7 @@ index 35396062691c6be522287c8b756712a8c3f2ac81..9b20d81ad63c9b3a8e9d9c9448fa1498
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -469,12 +481,13 @@ index 35396062691c6be522287c8b756712a8c3f2ac81..9b20d81ad63c9b3a8e9d9c9448fa1498
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/safe.json b/dist/assets/v1.4.1/safe.json
-index 0f08d502facc381be29932273265000ea9913671..3eb65ace367affc9cf669e9190eb0ea27aeecb04 100644
+index 0f08d502facc381be29932273265000ea9913671..aa001fc1c4c584fac9029b57a9ec87d0ee6ca5b3 100644
 --- a/dist/assets/v1.4.1/safe.json
 +++ b/dist/assets/v1.4.1/safe.json
 @@ -10,6 +10,16 @@
@@ -494,7 +507,7 @@ index 0f08d502facc381be29932273265000ea9913671..3eb65ace367affc9cf669e9190eb0ea2
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -518,12 +531,13 @@ index 0f08d502facc381be29932273265000ea9913671..3eb65ace367affc9cf669e9190eb0ea2
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/safe_l2.json b/dist/assets/v1.4.1/safe_l2.json
-index 471a9063fadc4696826f9a212d5f2c9e9b590439..aace667a3a8eebbfe13990fc0d01c0a6be66464a 100644
+index 471a9063fadc4696826f9a212d5f2c9e9b590439..7c2c1ac8885f9a54dfc15abdea3aacff75632e3b 100644
 --- a/dist/assets/v1.4.1/safe_l2.json
 +++ b/dist/assets/v1.4.1/safe_l2.json
 @@ -10,6 +10,16 @@
@@ -543,7 +557,7 @@ index 471a9063fadc4696826f9a212d5f2c9e9b590439..aace667a3a8eebbfe13990fc0d01c0a6
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -567,15 +581,16 @@ index 471a9063fadc4696826f9a212d5f2c9e9b590439..aace667a3a8eebbfe13990fc0d01c0a6
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/safe_migration.json b/dist/assets/v1.4.1/safe_migration.json
-index 427a460ade5fda27bb9d55a9f608c9965110d6ee..0337d73f6ab829e90a304315f1cb68ac12d7761b 100644
+index 427a460ade5fda27bb9d55a9f608c9965110d6ee..1c61ee0be8148c0aac3958ab50a837dbd1a1eda7 100644
 --- a/dist/assets/v1.4.1/safe_migration.json
 +++ b/dist/assets/v1.4.1/safe_migration.json
-@@ -355,7 +355,27 @@
+@@ -355,7 +355,28 @@
          "1952959480": "canonical",
          "2030232745": "canonical",
          "3735928814": "canonical",
@@ -600,12 +615,13 @@ index 427a460ade5fda27bb9d55a9f608c9965110d6ee..0337d73f6ab829e90a304315f1cb68ac
 +        "660279": "canonical",
 +        "728126428": "canonical",
 +        "2494104990": "canonical",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/safe_proxy_factory.json b/dist/assets/v1.4.1/safe_proxy_factory.json
-index 0f3b78ddbff43989a12f62e7cd60c3b3243c115a..3c358d8efe7255d91a061cb5d9119972473ec4c7 100644
+index 0f3b78ddbff43989a12f62e7cd60c3b3243c115a..19dcd96149b47e46590a4982c9e42d9f8d3ec869 100644
 --- a/dist/assets/v1.4.1/safe_proxy_factory.json
 +++ b/dist/assets/v1.4.1/safe_proxy_factory.json
 @@ -10,6 +10,16 @@
@@ -625,7 +641,7 @@ index 0f3b78ddbff43989a12f62e7cd60c3b3243c115a..3c358d8efe7255d91a061cb5d9119972
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -649,15 +665,16 @@ index 0f3b78ddbff43989a12f62e7cd60c3b3243c115a..3c358d8efe7255d91a061cb5d9119972
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/safe_to_l2_migration.json b/dist/assets/v1.4.1/safe_to_l2_migration.json
-index 7370b771a1d62dd4c8568e64dec034c590acb856..c4b4a2c35624e0be69fc88c12451fc3db7af1dcf 100644
+index 7370b771a1d62dd4c8568e64dec034c590acb856..402b4b266e59be714a8811d0cc12acf333988c1e 100644
 --- a/dist/assets/v1.4.1/safe_to_l2_migration.json
 +++ b/dist/assets/v1.4.1/safe_to_l2_migration.json
-@@ -355,7 +355,27 @@
+@@ -355,7 +355,28 @@
          "1952959480": "canonical",
          "2030232745": "canonical",
          "3735928814": "canonical",
@@ -682,15 +699,16 @@ index 7370b771a1d62dd4c8568e64dec034c590acb856..c4b4a2c35624e0be69fc88c12451fc3d
 +        "660279": "canonical",
 +        "728126428": "canonical",
 +        "2494104990": "canonical",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/safe_to_l2_setup.json b/dist/assets/v1.4.1/safe_to_l2_setup.json
-index 5dcee8b56ce1ec419baf69162f678e8e1953e5fd..da8e9c2bd753f1c66be9ab53ec73ce8b3b2c4a1e 100644
+index 5dcee8b56ce1ec419baf69162f678e8e1953e5fd..977d4f50b52a8cd6974d6c6b0df9ea4252efabb5 100644
 --- a/dist/assets/v1.4.1/safe_to_l2_setup.json
 +++ b/dist/assets/v1.4.1/safe_to_l2_setup.json
-@@ -355,7 +355,27 @@
+@@ -355,7 +355,28 @@
          "1952959480": "canonical",
          "2030232745": "canonical",
          "3735928814": "canonical",
@@ -715,12 +733,13 @@ index 5dcee8b56ce1ec419baf69162f678e8e1953e5fd..da8e9c2bd753f1c66be9ab53ec73ce8b
 +        "660279": "canonical",
 +        "728126428": "canonical",
 +        "2494104990": "canonical",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/sign_message_lib.json b/dist/assets/v1.4.1/sign_message_lib.json
-index 54adca4f0aaa3bd2da06854ea7645ddf16d7fff1..a49ec01162779418855345a6c5ad88e16d26e0d0 100644
+index 54adca4f0aaa3bd2da06854ea7645ddf16d7fff1..c7a5fd9663159a13d001a5d652a01d67d82bbac0 100644
 --- a/dist/assets/v1.4.1/sign_message_lib.json
 +++ b/dist/assets/v1.4.1/sign_message_lib.json
 @@ -10,6 +10,16 @@
@@ -740,7 +759,7 @@ index 54adca4f0aaa3bd2da06854ea7645ddf16d7fff1..a49ec01162779418855345a6c5ad88e1
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -764,12 +783,13 @@ index 54adca4f0aaa3bd2da06854ea7645ddf16d7fff1..a49ec01162779418855345a6c5ad88e1
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.4.1/simulate_tx_accessor.json b/dist/assets/v1.4.1/simulate_tx_accessor.json
-index e5eeab8b8ba88359ffc8adfbf5c831998c1705f3..8ed15e37852fbef065ff2b7e3c98fe06fd47d431 100644
+index e5eeab8b8ba88359ffc8adfbf5c831998c1705f3..d46535cc73659ba8e78ebb6f55bd3b3b6f0afbe5 100644
 --- a/dist/assets/v1.4.1/simulate_tx_accessor.json
 +++ b/dist/assets/v1.4.1/simulate_tx_accessor.json
 @@ -10,6 +10,16 @@
@@ -789,7 +809,7 @@ index e5eeab8b8ba88359ffc8adfbf5c831998c1705f3..8ed15e37852fbef065ff2b7e3c98fe06
          }
      },
      "networkAddresses": {
-@@ -421,7 +431,26 @@
+@@ -421,7 +431,27 @@
          "3735928814": "canonical",
          "30143370385": "canonical",
          "88153591557": "canonical",
@@ -813,189 +833,203 @@ index e5eeab8b8ba88359ffc8adfbf5c831998c1705f3..8ed15e37852fbef065ff2b7e3c98fe06
 +        "660279": "canonical",
 +        "728126428": "tron_728126428",
 +        "2494104990": "tron_2494104990",
-+        "37714555429": "canonical"
++        "37714555429": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/compatibility_fallback_handler.json b/dist/assets/v1.5.0/compatibility_fallback_handler.json
-index 816fdd087296b8331843eb03101810c84de1f429..40c8342601f8982cb8e03e3746fb2c4e0e9aa259 100644
+index 816fdd087296b8331843eb03101810c84de1f429..7d07ae707edd249f5040225b3405487eda9296f0 100644
 --- a/dist/assets/v1.5.0/compatibility_fallback_handler.json
 +++ b/dist/assets/v1.5.0/compatibility_fallback_handler.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/create_call.json b/dist/assets/v1.5.0/create_call.json
-index 97f9eefacedbc91fe297118d9b39e00883251250..260ec49c1cb72174db415a936d1073c7f78b5a48 100644
+index 97f9eefacedbc91fe297118d9b39e00883251250..5d7a874c2acd512ebabcf9e54a2903066a20383d 100644
 --- a/dist/assets/v1.5.0/create_call.json
 +++ b/dist/assets/v1.5.0/create_call.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/extensible_fallback_handler.json b/dist/assets/v1.5.0/extensible_fallback_handler.json
-index 5279b692fa86542ffcb2f09c6c373f1d953f216b..5351b6292716e094d9f54bd3c45875f869ca2f34 100644
+index 5279b692fa86542ffcb2f09c6c373f1d953f216b..a36296dd3f2e352500267c4c45dbed3542b62476 100644
 --- a/dist/assets/v1.5.0/extensible_fallback_handler.json
 +++ b/dist/assets/v1.5.0/extensible_fallback_handler.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/multi_send.json b/dist/assets/v1.5.0/multi_send.json
-index 59b699b757d7976f0feded88b878c28a8ff129e1..77d2aa760fc05db1dcac8f5a17759bbc4a63e7a1 100644
+index 59b699b757d7976f0feded88b878c28a8ff129e1..65596119f2355dcc326f9ac2420b980148cc1d9b 100644
 --- a/dist/assets/v1.5.0/multi_send.json
 +++ b/dist/assets/v1.5.0/multi_send.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/multi_send_call_only.json b/dist/assets/v1.5.0/multi_send_call_only.json
-index 0fffcb589f71f2c5ae1c4e9775f761036563db3d..bf3d781f13fa2ed2c793111a0e846dabaee8f459 100644
+index 0fffcb589f71f2c5ae1c4e9775f761036563db3d..7e1986b1b645e2dfe33d0938c6af72001247abaf 100644
 --- a/dist/assets/v1.5.0/multi_send_call_only.json
 +++ b/dist/assets/v1.5.0/multi_send_call_only.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/safe.json b/dist/assets/v1.5.0/safe.json
-index a1545974ef284944d3ab5124efe18b78dcbf6b11..6483438133ffb74054c24223693ecc212d73ad5a 100644
+index a1545974ef284944d3ab5124efe18b78dcbf6b11..90e871de18aa54ffed93521adcfd0869a36a23ee 100644
 --- a/dist/assets/v1.5.0/safe.json
 +++ b/dist/assets/v1.5.0/safe.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/safe_l2.json b/dist/assets/v1.5.0/safe_l2.json
-index 05835a012772825dd3df7253a31ac2d472bd2ae6..ee183315458815dba3044befc59c471bb0a4a1dd 100644
+index 05835a012772825dd3df7253a31ac2d472bd2ae6..aa717ae0dbf734f684664dad51693c2ecf5bc228 100644
 --- a/dist/assets/v1.5.0/safe_l2.json
 +++ b/dist/assets/v1.5.0/safe_l2.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/safe_migration.json b/dist/assets/v1.5.0/safe_migration.json
-index 9b6d26f3516a8966419b05a8250bf3b76b70806d..0f525c189348179f82220475377d029212adfd86 100644
+index 9b6d26f3516a8966419b05a8250bf3b76b70806d..55ea3b24922062f1906c9548535385f09853b885 100644
 --- a/dist/assets/v1.5.0/safe_migration.json
 +++ b/dist/assets/v1.5.0/safe_migration.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/safe_proxy_factory.json b/dist/assets/v1.5.0/safe_proxy_factory.json
-index be083d8a056f39787e9f9d7a37d06768ccd0ee2f..18b0851c7845f0748302ee68cb3b170ce9c3c238 100644
+index be083d8a056f39787e9f9d7a37d06768ccd0ee2f..258ea1c7500e02d409b11d65509eb78bdff9393c 100644
 --- a/dist/assets/v1.5.0/safe_proxy_factory.json
 +++ b/dist/assets/v1.5.0/safe_proxy_factory.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/safe_to_l2_setup.json b/dist/assets/v1.5.0/safe_to_l2_setup.json
-index 0d37de93560b0cd00ac08d95a869b91b85205752..eac096ec2c22eed948e8df525cbfe538381487c7 100644
+index 0d37de93560b0cd00ac08d95a869b91b85205752..bca3e82e3973b97bf6b3b2b0750357cbb8838a46 100644
 --- a/dist/assets/v1.5.0/safe_to_l2_setup.json
 +++ b/dist/assets/v1.5.0/safe_to_l2_setup.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/sign_message_lib.json b/dist/assets/v1.5.0/sign_message_lib.json
-index 693819b5811cd46c1788cfa786f16d8bda710373..2e56ab6f4b45be296f040af23aef8aa1ced5e60a 100644
+index 693819b5811cd46c1788cfa786f16d8bda710373..f3f6ab1ad74d5e1ac4958fcccfee964cf4a8a18b 100644
 --- a/dist/assets/v1.5.0/sign_message_lib.json
 +++ b/dist/assets/v1.5.0/sign_message_lib.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/simulate_tx_accessor.json b/dist/assets/v1.5.0/simulate_tx_accessor.json
-index 8fe3c6388e61a5a65bdb84cc1ba0a9a01d43491b..08d569e5dcbff239a309f34daa139f14f95ad4fb 100644
+index 8fe3c6388e61a5a65bdb84cc1ba0a9a01d43491b..06e1987dbef2d261764c35ca7667c3afda8c3bc0 100644
 --- a/dist/assets/v1.5.0/simulate_tx_accessor.json
 +++ b/dist/assets/v1.5.0/simulate_tx_accessor.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
 diff --git a/dist/assets/v1.5.0/token_callback_handler.json b/dist/assets/v1.5.0/token_callback_handler.json
-index 455efb1c6ecbffd743c39ec81b7af527ce71db1c..040e42378cab21d25e128589b5deaaa3f46674c0 100644
+index 455efb1c6ecbffd743c39ec81b7af527ce71db1c..ac5222dea95e1c52826e05117032505b749fb7b9 100644
 --- a/dist/assets/v1.5.0/token_callback_handler.json
 +++ b/dist/assets/v1.5.0/token_callback_handler.json
-@@ -141,7 +141,8 @@
+@@ -141,7 +141,9 @@
          "1666600000": "canonical",
          "1666700000": "canonical",
          "3735928814": "canonical",
 -        "37714555429": "canonical"
 +        "37714555429": "canonical",
-+        "99999": "canonical"
++        "99999": "canonical",
++        "99901": "canonical"
      },
      "abi": [
          {
