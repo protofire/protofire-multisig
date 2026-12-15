@@ -13639,10 +13639,10 @@ __metadata:
 
 "@safe-global/safe-deployments@patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch":
   version: 1.37.64
-  resolution: "@safe-global/safe-deployments@patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch::version=1.37.64&hash=3679f2"
+  resolution: "@safe-global/safe-deployments@patch:@safe-global/safe-deployments@npm%3A1.37.64#~/.yarn/patches/@safe-global-safe-deployments-npm-1.37.64-1ea7deaa30.patch::version=1.37.64&hash=339bea"
   dependencies:
     semver: "npm:^7.6.2"
-  checksum: 10/6b25cb2ef208b4e6ad0b96f6050020622fd03da77950bdccd385b59da277295a32cbadb903a225b4a6ea5bbaef5d6a92a983d921b562ef68671a8413b5e43c69
+  checksum: 10/9096ec875f15b9b72be9c120338a43d80c0846ea748fd95c1900e7c8ddfdc3e5115138c448c12c10ad0fbc006475b0dd15206b13e15c315d364a0ede0fd9df2c
   languageName: node
   linkType: hard
 
