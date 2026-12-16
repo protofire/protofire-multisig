@@ -33,6 +33,7 @@
     "sharp": "0.35.4",
     "viem": "2.52.2",
     "webpack": "5.97.1",
+    "@types/web": "0.0.230",
     "@walletconnect/core": "2.25.0",
     "@walletconnect/ethereum-provider": "2.25.0",
     "@walletconnect/sign-client": "2.25.0",

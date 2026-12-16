@@ -96,6 +96,7 @@
     "@web3-onboard/core": "^2.24.1",
     "@web3-onboard/hw-common": "^2.3.3",
     "@web3-onboard/injected-wallets": "^2.11.3",
+    "@web3-onboard/trezor": "patch:@web3-onboard/trezor@npm%3A2.4.7#~/.yarn/patches/@web3-onboard-trezor-npm-2.4.7-471ed85148.patch",
     "@web3-onboard/walletconnect": "2.6.2",
     "blo": "^1.1.1",
     "cborg": "1.10.2",
