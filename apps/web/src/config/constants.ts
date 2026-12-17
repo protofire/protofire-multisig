@@ -91,6 +91,8 @@ export const DATADOG_RUM_DEFAULT_PRIVACY_LEVEL = (process.env.NEXT_PUBLIC_DATADO
 
 // Wallets
 export const WC_PROJECT_ID = process.env.NEXT_PUBLIC_WC_PROJECT_ID || ''
+export const TREZOR_APP_URL = process.env.NEXT_PUBLIC_TREZOR_APP_URL || 'app.safe.protofire.io'
+export const TREZOR_EMAIL = process.env.NEXT_PUBLIC_TREZOR_EMAIL || 'safe-deployments@protofire.io'
 
 // Hedera mirror node
 export const HEDERA_MIRROR_NODE_MAINNET_URL =

@@ -1,0 +1,99 @@
+diff --git a/dist/index.js b/dist/index.js
+index 559540a70f299e54920dcbb58150d99cc3dbbace..d1e782c07e7a5d8e2852a3db380b7235be1c451b 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -6,12 +6,19 @@ const assets = [
+         label: 'ETH'
+     }
+ ];
++// Ethereum Classic (SLIP-44 coin type 61). Trezor firmware accepts it for chain id 61
++const ETHEREUM_CLASSIC_PATH = "m/44'/61'/0'/0";
+ const DEFAULT_BASE_PATHS = [
+     {
+         label: 'Ethereum Mainnet',
+         value: TREZOR_DEFAULT_PATH
++    },
++    {
++        label: 'Ethereum Classic',
++        value: ETHEREUM_CLASSIC_PATH
+     }
+ ];
++const isBasePath = (derivationPath) => DEFAULT_BASE_PATHS.some(({ value }) => value === derivationPath);
+ const getAccount = async ({ publicKey, chainCode, path }, asset, index, provider) => {
+     //@ts-ignore
+     const { default: HDKey } = await import('hdkey');
+@@ -98,7 +105,7 @@ function trezor(options) {
+                     currentChain = chains.find(({ id }) => id === chainId) || currentChain;
+                     ethersProvider = new StaticJsonRpcProvider(currentChain.rpcUrl);
+                     const { publicKey, chainCode, path } = await getPublicKey(derivationPath);
+-                    if (derivationPath !== TREZOR_DEFAULT_PATH) {
++                    if (!isBasePath(derivationPath)) {
+                         const address = await getAddress(path);
+                         return [
+                             {
+@@ -142,7 +149,7 @@ function trezor(options) {
+                         if (!result.success) {
+                             throw new Error(errorMsg);
+                         }
+-                        return result.payload.address;
++                        return ethUtil.toChecksumAddress(result.payload.address.toLowerCase());
+                     }
+                     catch (error) {
+                         console.error(error);
+@@ -282,8 +289,8 @@ function trezor(options) {
+                             hex: true
+                         }).then((response) => {
+                             if (response.success) {
+-                                if (response.payload.address !==
+-                                    ethUtil.toChecksumAddress(address)) {
++                                if (response.payload.address.toLowerCase() !==
++                                    address.toLowerCase()) {
+                                     reject(new Error('signature doesnt match the right address'));
+                                 }
+                                 const signature = `0x${response.payload.signature}`;
+@@ -296,6 +303,34 @@ function trezor(options) {
+                         });
+                     });
+                 }
++                // Safe signs off-chain exclusively via EIP-712 (eth_signTypedData_v4)
++                async function signTypedData(address, typedData) {
++                    if (!Array.isArray(accounts) || !accounts.length)
++                        throw new Error('No account selected. Must call eth_requestAccounts first.');
++                    const accountToSign = accounts.find(account => account.address.toLowerCase() === address.toLowerCase()) || accounts[0];
++                    const data = typeof typedData === 'string' ? JSON.parse(typedData) : typedData;
++                    const { _TypedDataEncoder } = await import('@ethersproject/hash');
++                    const { EIP712Domain, ...types } = data.types;
++                    const response = await TrezorConnect.ethereumSignTypedData({
++                        path: accountToSign.derivationPath,
++                        data,
++                        metamask_v4_compat: true,
++                        // Hashes are required by Trezor Model One, which cannot parse EIP-712 on-device.
++                        // For SafeTx, newer models display message_hash for comparison with the UI.
++                        domain_separator_hash: _TypedDataEncoder.hashDomain(data.domain),
++                        message_hash: data.primaryType === 'EIP712Domain'
++                            ? undefined
++                            : _TypedDataEncoder.from(types).hash(data.message)
++                    });
++                    if (!response.success) {
++                        throw new Error((response.payload && response.payload.error) ||
++                            'There was an error signing typed data');
++                    }
++                    if (response.payload.address.toLowerCase() !== accountToSign.address.toLowerCase()) {
++                        throw new Error('signature doesnt match the right address');
++                    }
++                    return response.payload.signature;
++                }
+                 const trezorProvider = getHardwareWalletProvider(() => currentChain.rpcUrl || '');
+                 const provider = createEIP1193Provider(trezorProvider, {
+                     eth_requestAccounts: async () => {
+@@ -344,7 +379,9 @@ function trezor(options) {
+                         eventEmitter.emit('chainChanged', currentChain.id);
+                         return null;
+                     },
+-                    eth_signTypedData: null,
++                    eth_signTypedData: async ({ params: [address, typedData] }) => signTypedData(address, typedData),
++                    eth_signTypedData_v3: async ({ params: [address, typedData] }) => signTypedData(address, typedData),
++                    eth_signTypedData_v4: async ({ params: [address, typedData] }) => signTypedData(address, typedData),
+                     wallet_addEthereumChain: null
+                 });
+                 provider.on = eventEmitter.on.bind(eventEmitter);
