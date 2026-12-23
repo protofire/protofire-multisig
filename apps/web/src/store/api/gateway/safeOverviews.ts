@@ -17,6 +17,7 @@ type SafeOverviewQueueItem = {
   walletAddress?: string
   chainId: string
   currency: string
+  excludeBalance?: boolean
   dispatch: DispatchFn
   callback: (result: { data: SafeOverview | undefined; error?: never } | { data?: never; error: string }) => void
 }
@@ -32,11 +33,13 @@ class SafeOverviewFetcher {
     safeIds,
     walletAddress,
     currency,
+    excludeBalance,
     dispatch,
   }: {
     safeIds: `${number}:0x${string}`[]
     walletAddress?: string
     currency: string
+    excludeBalance?: boolean
     dispatch: DispatchFn
   }) {
     const queryThunk = additionalSafesRtkApi.endpoints.safesGetOverviewForMany.initiate({
@@ -44,6 +47,7 @@ class SafeOverviewFetcher {
       currency,
       walletAddress,
       trusted: false,
+      excludeBalance,
     })
     const queryAction = dispatch(queryThunk)
 
@@ -54,25 +58,31 @@ class SafeOverviewFetcher {
     }
   }
 
-  private async processQueuedItems() {
+  private processQueuedItems() {
     this.fetchTimeout && clearTimeout(this.fetchTimeout)
     this.fetchTimeout = null
 
     // Take ALL items from the queue - the store handles chunking internally
-    const itemsToProcess = this.requestQueue
+    const queuedItems = this.requestQueue
     this.requestQueue = []
 
+    void this.processItems(queuedItems.filter((item) => !item.excludeBalance))
+    void this.processItems(queuedItems.filter((item) => item.excludeBalance))
+  }
+
+  private async processItems(itemsToProcess: SafeOverviewQueueItem[]) {
     if (itemsToProcess.length === 0) {
       return
     }
 
-    const { walletAddress, currency, dispatch } = itemsToProcess[0]
+    const { walletAddress, currency, excludeBalance, dispatch } = itemsToProcess[0]
 
     try {
       const overviews = await this.fetchSafeOverviews({
         safeIds: itemsToProcess.map((item) => makeSafeTag(item.chainId, item.safeAddress)),
         currency,
         walletAddress,
+        excludeBalance,
         dispatch,
       })
 
@@ -121,6 +131,7 @@ type MultiOverviewQueryParams = {
   currency: string
   walletAddress?: string
   safes: SafeItem[]
+  excludeBalance?: boolean
 }
 
 export const safeOverviewEndpoints = (builder: EndpointBuilder<any, 'Submissions', 'gatewayApi'>) => ({
@@ -151,7 +162,7 @@ export const safeOverviewEndpoints = (builder: EndpointBuilder<any, 'Submissions
   ),
   getMultipleSafeOverviews: builder.query<SafeOverview[], MultiOverviewQueryParams>({
     async queryFn(params, { dispatch }) {
-      const { safes, walletAddress, currency } = params
+      const { safes, walletAddress, currency, excludeBalance } = params
       const dispatchFn: DispatchFn = (action) => dispatch(action)
 
       if (safes.length === 0) {
@@ -165,6 +176,7 @@ export const safeOverviewEndpoints = (builder: EndpointBuilder<any, 'Submissions
             safeAddress: safe.address,
             currency,
             walletAddress,
+            excludeBalance,
             dispatch: dispatchFn,
           }),
         )

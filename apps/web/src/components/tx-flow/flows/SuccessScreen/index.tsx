@@ -21,6 +21,14 @@ import { usePredictSafeAddressFromTxDetails } from '@/hooks/usePredictSafeAddres
 import { AppRoutes } from '@/config/routes'
 import { NESTED_SAFE_EVENTS, NESTED_SAFE_LABELS } from '@/services/analytics/events/nested-safes'
 import Track from '@/components/common/Track'
+import { useLoadFeature } from '@/features/__core__'
+import { HintPlacement, HintsFeature } from '@/features/hints'
+
+const WAITING_STATUSES: Array<PendingStatus | undefined> = [
+  PendingStatus.PROCESSING,
+  PendingStatus.RELAYING,
+  PendingStatus.INDEXING,
+]
 
 interface Props {
   /** The ID assigned to the transaction in the client-gateway */
@@ -42,6 +50,7 @@ const SuccessScreen = ({ txId, txHash }: Props) => {
   const [txDetails] = useTxDetails(txId)
   const isSwapOrder = txDetails && isSwapTransferOrderTxInfo(txDetails.txInfo)
   const [predictedSafeAddress] = usePredictSafeAddressFromTxDetails(txDetails)
+  const { LoadingTipSlot } = useLoadFeature(HintsFeature)
 
   useEffect(() => {
     if (!pendingTxHash) return
@@ -93,6 +102,14 @@ const SuccessScreen = ({ txId, txHash }: Props) => {
       <div className={css.row}>
         <LoadingSpinnerCheck status={spinnerStatus} />
         {StatusComponent}
+
+        <LoadingTipSlot
+          placement={HintPlacement.TX_EXECUTION_LOADING}
+          txId={txId}
+          isLoading={!error && WAITING_STATUSES.includes(status)}
+          hasUserActed
+          sx={{ mt: 3, textAlign: 'left' }}
+        />
       </div>
 
       {!error && (

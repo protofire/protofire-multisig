@@ -19,6 +19,7 @@ import { tronWebTransport } from '@dewpointlabs/viem-tron'
 import { server } from '@/tests/server'
 import { isWalletRejection } from '@/utils/wallets'
 import { UncheckedJsonRpcSigner } from '@/utils/providers/UncheckedJsonRpcSigner'
+import { TRON_LINK_LOCKED_MESSAGE } from '@/utils/tron-errors'
 
 jest.mock('@dewpointlabs/viem-tron', () => {
   const actual = jest.requireActual('@dewpointlabs/viem-tron')
@@ -219,10 +220,14 @@ describe('TronLinkModule', () => {
   const helpers = { device: { type: null, os: null, browser: null } } as unknown as WalletHelpers
   let rpcRequests: Array<{ url: string; method: string }>
 
-  const getProvider = async (tronWeb: MockTronWeb, chains: Chain[] = [mainnetChain]) => {
+  const getProvider = async (
+    tronWeb: MockTronWeb,
+    chains: Chain[] = [mainnetChain],
+    request: jest.Mock = jest.fn().mockResolvedValue([]),
+  ) => {
     ;(window as { tronLink?: Window['tronLink'] }).tronLink = {
       ready: true,
-      request: jest.fn().mockResolvedValue([]),
+      request,
       tronWeb,
     }
 
@@ -347,6 +352,93 @@ describe('TronLinkModule', () => {
 
     await expect(provider.request({ method: 'eth_getBalance', params: [walletAddress, 'latest'] })).resolves.toBe('0x1')
     expect(rpcRequests).toEqual([{ url: MAINNET_RPC, method: 'eth_getBalance' }])
+    expect(tronWebTransport).toHaveBeenLastCalledWith(tronWeb, { rpc: MAINNET_RPC })
+  })
+
+  describe('when TronLink is locked', () => {
+    const lockedTronWeb = (): MockTronWeb => ({
+      ...makeTronWeb('https://api.trongrid.io'),
+      ready: false,
+      defaultAddress: { base58: false, hex: false },
+      fullNode: {},
+    })
+
+    afterEach(() => jest.useRealTimers())
+
+    it('requests accounts first and connects on the network TronLink reports once unlocked', async () => {
+      const unlocked = makeTronWeb('https://api.trongrid.io')
+      const request = jest.fn(async () => {
+        window.tronLink!.tronWeb = unlocked
+        return { code: 200, message: 'ok' }
+      })
+
+      const provider = await getProvider(lockedTronWeb(), [mainnetChain], request)
+
+      expect(request).toHaveBeenCalledWith({ method: 'tron_requestAccounts' })
+      await expect(provider.request({ method: 'eth_chainId' })).resolves.toBe('0x2b6653dc')
+      await expect(provider.request({ method: 'eth_accounts' })).resolves.toEqual([walletAddress])
+      expect(tronWebTransport).toHaveBeenLastCalledWith(unlocked, { rpc: MAINNET_RPC })
+    })
+
+    it('reports a rejected unlock request as a rejection, not a network error', async () => {
+      const request = jest.fn().mockResolvedValue({ code: 4001, message: 'User rejected' })
+
+      const error = await getProvider(lockedTronWeb(), [mainnetChain], request).catch((error) => error)
+
+      expect(error.message).toBe('Connection rejected. Please approve the connection request in TronLink.')
+      expect(tronWebTransport).not.toHaveBeenCalled()
+    })
+
+    it('reports a thrown rejection as a rejection, not a network error', async () => {
+      const request = jest.fn().mockRejectedValue(new Error('User rejected the request'))
+
+      await expect(getProvider(lockedTronWeb(), [mainnetChain], request)).rejects.toThrow('Connection rejected')
+    })
+
+    it('throws the locked error when TronLink stays locked', async () => {
+      jest.useFakeTimers()
+      const request = jest.fn().mockResolvedValue('')
+
+      const result = getProvider(lockedTronWeb(), [mainnetChain], request).catch((error) => error)
+      await jest.advanceTimersByTimeAsync(15_000)
+      const error = await result
+
+      expect(request).toHaveBeenCalledWith({ method: 'tron_requestAccounts' })
+      expect(error.message).toBe(TRON_LINK_LOCKED_MESSAGE)
+      expect(tronWebTransport).not.toHaveBeenCalled()
+    })
+
+    it('still rejects an unsupported network once unlocked', async () => {
+      const request = jest.fn(async () => {
+        window.tronLink!.tronWeb = makeTronWeb('https://api.shasta.trongrid.io')
+        return { code: 200 }
+      })
+
+      await expect(getProvider(lockedTronWeb(), [mainnetChain], request)).rejects.toThrow(
+        'network this app does not support',
+      )
+      expect(request).toHaveBeenCalledWith({ method: 'tron_requestAccounts' })
+      expect(tronWebTransport).not.toHaveBeenCalled()
+    })
+  })
+
+  it('does not request accounts from an unlocked TronLink on an unsupported network', async () => {
+    const request = jest.fn()
+
+    await expect(getProvider(makeTronWeb('https://api.shasta.trongrid.io'), [mainnetChain], request)).rejects.toThrow(
+      'network this app does not support',
+    )
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('connects an unlocked TronLink on mainnet without requesting accounts', async () => {
+    const request = jest.fn()
+    const tronWeb = makeTronWeb('https://api.trongrid.io')
+
+    const provider = await getProvider(tronWeb, [mainnetChain], request)
+
+    expect(request).not.toHaveBeenCalled()
+    await expect(provider.request({ method: 'eth_chainId' })).resolves.toBe('0x2b6653dc')
     expect(tronWebTransport).toHaveBeenLastCalledWith(tronWeb, { rpc: MAINNET_RPC })
   })
 

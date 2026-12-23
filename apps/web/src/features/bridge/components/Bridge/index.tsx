@@ -5,13 +5,25 @@ import { DisclaimerWrapper } from '@/components/wrappers/DisclaimerWrapper'
 import { FEATURES } from '@safe-global/utils/utils/chains'
 import { LOCAL_STORAGE_CONSENT_KEY } from '../../constants'
 import { BridgeWidget } from '../BridgeWidget'
+import { useSimpleSwapDisclaimerNote, useSwapProviders } from '@/features/simpleswap'
+
+function BridgeProviders() {
+  const withSwapProviders = useSwapProviders('bridge')
+  return <>{withSwapProviders(<BridgeWidget />)}</>
+}
 
 export function Bridge() {
+  const simpleSwapNote = useSimpleSwapDisclaimerNote('bridge')
+
   return (
     <FeatureWrapper feature={FEATURES.BRIDGE} fallbackRoute={AppRoutes.home}>
       <SanctionWrapper featureTitle="bridge feature with LI.FI">
-        <DisclaimerWrapper localStorageKey={LOCAL_STORAGE_CONSENT_KEY} widgetName="Bridging Widget by LI.FI">
-          <BridgeWidget />
+        <DisclaimerWrapper
+          localStorageKey={LOCAL_STORAGE_CONSENT_KEY}
+          widgetName="Bridging Widget by LI.FI"
+          extraNote={simpleSwapNote}
+        >
+          <BridgeProviders />
         </DisclaimerWrapper>
       </SanctionWrapper>
     </FeatureWrapper>

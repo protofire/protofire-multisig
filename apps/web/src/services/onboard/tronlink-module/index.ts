@@ -5,7 +5,7 @@ import type { TronWebLike } from '@dewpointlabs/viem-tron'
 import type { Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
 import { isTronChain } from '@/utils/tron'
 import { numberToHex } from '@/utils/hex'
-import { translateTronError } from '@/utils/tron-errors'
+import { translateTronError, TRON_LINK_LOCKED_MESSAGE } from '@/utils/tron-errors'
 import { getRpcServiceUrl } from '@/hooks/wallets/web3'
 
 export const TRONLINK_MODULE_LABEL = 'TronLink'
@@ -47,6 +47,13 @@ interface TronWebInstance extends TronWebLike {
   eventServer?: TronHttpProvider
 }
 
+/** TronLink can replace its TronWeb instance (unlock, account or node change), so always read it fresh. */
+export const readTronWeb = (): TronWebInstance | undefined => window.tronLink?.tronWeb || window.tronWeb
+
+/** Unlocked and connected: an account is exposed and the full node is known. */
+export const isTronWebUnlocked = (tronWeb?: TronWebInstance): boolean =>
+  Boolean(tronWeb?.ready && tronWeb.defaultAddress?.hex && tronWeb.fullNode?.host)
+
 /** Known TronLink full-node hosts. A custom URL must never inherit the app's chain id. */
 const TRON_CHAIN_ID_BY_HOST: Record<string, string> = {
   'api.trongrid.io': '728126428',
@@ -72,8 +79,7 @@ export const detectTronChainId = (fullNodeHost?: string): string | undefined => 
  */
 export const isTronLinkOnSupportedNetwork = (tronChainIds: string[]): boolean => {
   if (typeof window === 'undefined') return true
-  const tronWeb = window.tronLink?.tronWeb || window.tronWeb
-  const detected = detectTronChainId(tronWeb?.fullNode?.host)
+  const detected = detectTronChainId(readTronWeb()?.fullNode?.host)
   return detected !== undefined && tronChainIds.includes(detected)
 }
 
@@ -85,6 +91,10 @@ const withTronV = (signature: string): string =>
 
 const TRON_LINK_POLL_INTERVAL_MS = 250
 const TRON_LINK_POLL_TIMEOUT_MS = 15_000
+// Long enough for the user to type their password into TronLink's unlock popup.
+const TRON_LINK_UNLOCK_WAIT_MS = 15_000
+// TronLink resolves (not rejects) tron_requestAccounts with this code when the user declines.
+const TRON_LINK_REJECTED_CODE = 4001
 
 /**
  * TronLink 5.x's MV3 service worker can take seconds to inject window.tronLink after
@@ -133,10 +143,37 @@ const TronLinkModule = (appChainId: Chain['chainId'], tronChains: Chain[]): Wall
       getIcon: async () => (await import('./icon')).default,
       getInterface: async () => {
         const tronLink = window.tronLink
-        const tronWeb = tronLink?.tronWeb || window.tronWeb
 
-        if (!tronLink || !tronWeb) {
+        if (!tronLink) {
           throw new Error('TronLink extension not found. Please install TronLink.')
+        }
+
+        const waitForAddress = async (maxAttempts = 10): Promise<void> => {
+          for (let i = 0; i < maxAttempts; i++) {
+            if (isTronWebUnlocked(readTronWeb())) return
+            await new Promise((r) => setTimeout(r, TRON_LINK_POLL_INTERVAL_MS))
+          }
+        }
+
+        // A locked TronLink exposes no account and no usable full node, so its network can't be
+        // detected yet. Ask for accounts first — this opens TronLink's unlock/approve popup —
+        // and only check the network once TronLink is unlocked.
+        if (!isTronWebUnlocked(readTronWeb())) {
+          try {
+            const response = await tronLink.request({ method: 'tron_requestAccounts' })
+            if ((response as { code?: unknown } | null)?.code === TRON_LINK_REJECTED_CODE) {
+              throw new Error('User rejected the request')
+            }
+            await waitForAddress(TRON_LINK_UNLOCK_WAIT_MS / TRON_LINK_POLL_INTERVAL_MS)
+          } catch (error) {
+            throw new Error(translateTronError(error))
+          }
+        }
+
+        // Re-read: TronLink can replace the TronWeb instance on unlock.
+        const tronWeb = readTronWeb()
+        if (!tronWeb || !isTronWebUnlocked(tronWeb)) {
+          throw new Error(TRON_LINK_LOCKED_MESSAGE)
         }
 
         if (!isTronLinkOnSupportedNetwork(tronChainIds)) {
@@ -154,29 +191,9 @@ const TronLinkModule = (appChainId: Chain['chainId'], tronChains: Chain[]): Wall
         const detected = detectTronChainId(tronWeb.fullNode?.host)
         let currentChainId = detected || (isTronChain(appChainId) ? appChainId : tronChainIds[0])
 
-        const waitForAddress = async (maxAttempts = 10): Promise<void> => {
-          for (let i = 0; i < maxAttempts; i++) {
-            // Re-read from window.tronWeb in case the reference was updated
-            const tw = window.tronLink?.tronWeb || window.tronWeb
-            if (tw?.ready && tw?.defaultAddress?.hex) return
-            await new Promise((r) => setTimeout(r, 300))
-          }
-        }
-
-        if (!tronWeb.ready || !tronWeb.defaultAddress?.hex) {
-          // Request connection
-          try {
-            await tronLink.request({ method: 'tron_requestAccounts' })
-            await waitForAddress()
-          } catch (error) {
-            throw new Error(translateTronError(error, currentChainId))
-          }
-        }
-
         const getAddress = (): string => {
           // Re-read from window in case tronWeb reference was refreshed after connection
-          const tw = window.tronLink?.tronWeb || window.tronWeb
-          const addr = tw?.defaultAddress?.hex || tronWeb.defaultAddress?.hex
+          const addr = readTronWeb()?.defaultAddress?.hex || tronWeb.defaultAddress?.hex
           if (!addr) throw new Error('TronLink not connected')
           // Convert Tron hex (41-prefixed) to 0x format
           return '0x' + addr.slice(2)
@@ -233,7 +250,7 @@ const TronLinkModule = (appChainId: Chain['chainId'], tronChains: Chain[]): Wall
         let networkMismatch = false
 
         const buildTransport = (chainId: string, resolvedTronWeb?: TronWebInstance) => {
-          const currentTronWeb = resolvedTronWeb || window.tronLink?.tronWeb || window.tronWeb || tronWeb
+          const currentTronWeb = resolvedTronWeb || readTronWeb() || tronWeb
           const chain = tronChains.find((chain) => chain.chainId === chainId)
           const rpc = chain && getRpcServiceUrl(chain.rpcUri)
           if (!rpc) throw new Error(`No RPC URL is configured for Tron chain ${chainId}`)
@@ -250,7 +267,7 @@ const TronLinkModule = (appChainId: Chain['chainId'], tronChains: Chain[]): Wall
         }
 
         const syncTronWeb = (emitEvent: boolean): void => {
-          const currentTronWeb = window.tronLink?.tronWeb || window.tronWeb
+          const currentTronWeb = readTronWeb()
           if (!currentTronWeb) {
             networkMismatch = true
             return
@@ -381,7 +398,7 @@ const TronLinkModule = (appChainId: Chain['chainId'], tronChains: Chain[]): Wall
                 // target chain. An unrecognised custom node (detected === undefined) can't be
                 // verified either, so it's rejected too, not let through. Detection runs on the
                 // same freshly-resolved TronWeb instance that buildTransport below then uses.
-                const freshTronWeb = window.tronLink?.tronWeb || window.tronWeb
+                const freshTronWeb = readTronWeb()
                 const detected = detectTronChainId(freshTronWeb?.fullNode?.host)
                 if (detected !== newChainId) {
                   throw new ProviderRpcError({

@@ -1,4 +1,5 @@
 import { type ReactElement, useEffect } from 'react'
+import NextLink from 'next/link'
 import { BEAMER_SELECTOR, loadBeamer } from '@/services/beamer'
 import { useAppDispatch, useAppSelector } from '@/store'
 import { CookieAndTermType, hasConsentFor } from '@/store/cookiesAndTermsSlice'
@@ -8,6 +9,7 @@ import HelpCenterIcon from '@/public/images/sidebar/help-center.svg'
 import { Divider, IconButton, ListItem, Stack, SvgIcon, Box, Link } from '@mui/material'
 import DebugToggle from '../DebugToggle'
 import { IS_PRODUCTION } from '@/config/constants'
+import { AppRoutes } from '@/config/routes'
 import Track from '@/components/common/Track'
 import { OVERVIEW_EVENTS } from '@/services/analytics/events/overview'
 import { MixpanelEventParams } from '@/services/analytics/mixpanel-events'
@@ -125,6 +127,24 @@ const SidebarFooter = (): ReactElement => {
               </IconButton>
             </Track>
           </>
+        )}
+        {!isOfficialHost && (
+          <Box ml="auto !important">
+            <Track
+              {...OVERVIEW_EVENTS.WHATS_NEW}
+              mixpanelParams={{ [MixpanelEventParams.SIDEBAR_ELEMENT]: "What's New" }}
+            >
+              <IconButton
+                component={NextLink}
+                href={AppRoutes.changelog}
+                aria-label="What's new"
+                data-testid="list-item-whats-new"
+                color="primary"
+              >
+                <SvgIcon component={BeamerIcon} inheritViewBox fontSize="small" />
+              </IconButton>
+            </Track>
+          </Box>
         )}
       </Stack>
     </>

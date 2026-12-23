@@ -1,3 +1,19 @@
+diff --git a/dist/allowance-module.js b/dist/allowance-module.js
+index aad0c5cef31be52ed5a4f6154dd8ba8fc01c3f0e..ea22f214a0853629120f0c795291344823b860d7 100644
+--- a/dist/allowance-module.js
++++ b/dist/allowance-module.js
+@@ -6,9 +6,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.getAllowanceModuleDeployment = void 0;
+ const allowance_module_json_1 = __importDefault(require("./assets/allowance-module/v0.1.0/allowance-module.json"));
+ const allowance_module_json_2 = __importDefault(require("./assets/allowance-module/v0.1.1/allowance-module.json"));
++const allowance_module_json_3 = __importDefault(require("./assets/allowance-module/v1.0.0/allowance-module.json"));
+ const utils_1 = require("./utils");
+ // The array should be sorted from the latest version to the oldest.
+-const ALLOWANCE_MODULE_DEPLOYMENTS = [allowance_module_json_2.default, allowance_module_json_1.default];
++const ALLOWANCE_MODULE_DEPLOYMENTS = [allowance_module_json_3.default, allowance_module_json_2.default, allowance_module_json_1.default];
+ const getAllowanceModuleDeployment = (filter) => {
+     return (0, utils_1.findDeployment)((0, utils_1.applyFilterDefaults)(filter), ALLOWANCE_MODULE_DEPLOYMENTS);
+ };
 diff --git a/dist/assets/allowance-module/v0.1.0/allowance-module.json b/dist/assets/allowance-module/v0.1.0/allowance-module.json
 index 8fd727711be01a246b52ec063017f76e6eda7dc8..c37ae5a6377ec996fc7c0ba63816438e19cdb19a 100644
 --- a/dist/assets/allowance-module/v0.1.0/allowance-module.json
@@ -81,3 +97,1564 @@ index d45b9c012de4a7c0b25e0808fc37e79a65d76f84..50f0579e9af9198efa487d478ff13213
      },
      "abi": [
          {
+diff --git a/dist/assets/allowance-module/v1.0.0/allowance-module.json b/dist/assets/allowance-module/v1.0.0/allowance-module.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..226697848d4de11860084289615429dcf3fde57b
+--- /dev/null
++++ b/dist/assets/allowance-module/v1.0.0/allowance-module.json
+@@ -0,0 +1,766 @@
++{
++    "released": true,
++    "contractName": "AllowanceModule",
++    "version": "1.0.0",
++    "networkAddresses": {
++        "1": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "10": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "31": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "143": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "177": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "232": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "239": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "288": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "300": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "314": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "360": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "592": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "747": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "784": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "870": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "904": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "1112": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "1329": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "1480": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "1750": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "1868": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "2222": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "2288": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "2818": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "4114": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "4217": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "4441": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "4663": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "5042": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "5115": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "7560": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "8453": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "9745": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "9746": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "10904": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "13371": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "20310": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "23294": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "23295": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "29032": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "34443": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "36900": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "41923": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "42161": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "42220": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "42431": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "57073": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "60808": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "72957": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "84532": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "99999": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "167013": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "222888": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "560048": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "656476": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "660279": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "763373": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "6281971": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++        "11155111": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331"
++    },
++    "abi": [
++        {
++            "anonymous": false,
++            "inputs": [
++                {
++                    "indexed": true,
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                }
++            ],
++            "name": "AddDelegate",
++            "type": "event"
++        },
++        {
++            "anonymous": false,
++            "inputs": [
++                {
++                    "indexed": true,
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                }
++            ],
++            "name": "DeleteAllowance",
++            "type": "event"
++        },
++        {
++            "anonymous": false,
++            "inputs": [
++                {
++                    "indexed": true,
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "to",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "uint96",
++                    "name": "value",
++                    "type": "uint96"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "uint16",
++                    "name": "nonce",
++                    "type": "uint16"
++                }
++            ],
++            "name": "ExecuteAllowanceTransfer",
++            "type": "event"
++        },
++        {
++            "anonymous": false,
++            "inputs": [
++                {
++                    "indexed": true,
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "paymentToken",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "paymentReceiver",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "uint96",
++                    "name": "payment",
++                    "type": "uint96"
++                }
++            ],
++            "name": "PayAllowanceTransfer",
++            "type": "event"
++        },
++        {
++            "anonymous": false,
++            "inputs": [
++                {
++                    "indexed": true,
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                }
++            ],
++            "name": "RemoveDelegate",
++            "type": "event"
++        },
++        {
++            "anonymous": false,
++            "inputs": [
++                {
++                    "indexed": true,
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                }
++            ],
++            "name": "ResetAllowance",
++            "type": "event"
++        },
++        {
++            "anonymous": false,
++            "inputs": [
++                {
++                    "indexed": true,
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "uint96",
++                    "name": "allowanceAmount",
++                    "type": "uint96"
++                },
++                {
++                    "indexed": false,
++                    "internalType": "uint16",
++                    "name": "resetTime",
++                    "type": "uint16"
++                }
++            ],
++            "name": "SetAllowance",
++            "type": "event"
++        },
++        {
++            "inputs": [],
++            "name": "ALLOWANCE_TRANSFER_TYPEHASH",
++            "outputs": [
++                {
++                    "internalType": "bytes32",
++                    "name": "",
++                    "type": "bytes32"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [],
++            "name": "DOMAIN_SEPARATOR_TYPEHASH",
++            "outputs": [
++                {
++                    "internalType": "bytes32",
++                    "name": "",
++                    "type": "bytes32"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [],
++            "name": "NAME",
++            "outputs": [
++                {
++                    "internalType": "string",
++                    "name": "",
++                    "type": "string"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [],
++            "name": "VERSION",
++            "outputs": [
++                {
++                    "internalType": "string",
++                    "name": "",
++                    "type": "string"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                }
++            ],
++            "name": "allowances",
++            "outputs": [
++                {
++                    "internalType": "uint96",
++                    "name": "amount",
++                    "type": "uint96"
++                },
++                {
++                    "internalType": "uint96",
++                    "name": "spent",
++                    "type": "uint96"
++                },
++                {
++                    "internalType": "uint16",
++                    "name": "resetTimeMin",
++                    "type": "uint16"
++                },
++                {
++                    "internalType": "uint32",
++                    "name": "lastResetMin",
++                    "type": "uint32"
++                },
++                {
++                    "internalType": "uint16",
++                    "name": "nonce",
++                    "type": "uint16"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint48",
++                    "name": "",
++                    "type": "uint48"
++                }
++            ],
++            "name": "delegates",
++            "outputs": [
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint48",
++                    "name": "prev",
++                    "type": "uint48"
++                },
++                {
++                    "internalType": "uint48",
++                    "name": "next",
++                    "type": "uint48"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                }
++            ],
++            "name": "delegatesStart",
++            "outputs": [
++                {
++                    "internalType": "uint48",
++                    "name": "",
++                    "type": "uint48"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint256",
++                    "name": "",
++                    "type": "uint256"
++                }
++            ],
++            "name": "tokens",
++            "outputs": [
++                {
++                    "internalType": "address",
++                    "name": "",
++                    "type": "address"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint96",
++                    "name": "allowanceAmount",
++                    "type": "uint96"
++                },
++                {
++                    "internalType": "uint16",
++                    "name": "resetTimeMin",
++                    "type": "uint16"
++                },
++                {
++                    "internalType": "uint32",
++                    "name": "resetBaseMin",
++                    "type": "uint32"
++                }
++            ],
++            "name": "setAllowance",
++            "outputs": [],
++            "stateMutability": "nonpayable",
++            "type": "function"
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                }
++            ],
++            "name": "resetAllowance",
++            "outputs": [],
++            "stateMutability": "nonpayable",
++            "type": "function"
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                }
++            ],
++            "name": "deleteAllowance",
++            "outputs": [],
++            "stateMutability": "nonpayable",
++            "type": "function"
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "contract GnosisSafe",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address payable",
++                    "name": "to",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint96",
++                    "name": "amount",
++                    "type": "uint96"
++                },
++                {
++                    "internalType": "address",
++                    "name": "paymentToken",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint96",
++                    "name": "payment",
++                    "type": "uint96"
++                },
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "internalType": "bytes",
++                    "name": "signature",
++                    "type": "bytes"
++                }
++            ],
++            "name": "executeAllowanceTransfer",
++            "outputs": [],
++            "stateMutability": "nonpayable",
++            "type": "function"
++        },
++        {
++            "inputs": [],
++            "name": "getChainId",
++            "outputs": [
++                {
++                    "internalType": "uint256",
++                    "name": "",
++                    "type": "uint256"
++                }
++            ],
++            "stateMutability": "pure",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "to",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint96",
++                    "name": "amount",
++                    "type": "uint96"
++                },
++                {
++                    "internalType": "address",
++                    "name": "paymentToken",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint96",
++                    "name": "payment",
++                    "type": "uint96"
++                },
++                {
++                    "internalType": "uint16",
++                    "name": "nonce",
++                    "type": "uint16"
++                }
++            ],
++            "name": "generateTransferHash",
++            "outputs": [
++                {
++                    "internalType": "bytes32",
++                    "name": "",
++                    "type": "bytes32"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                }
++            ],
++            "name": "getTokens",
++            "outputs": [
++                {
++                    "internalType": "address[]",
++                    "name": "",
++                    "type": "address[]"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "internalType": "address",
++                    "name": "token",
++                    "type": "address"
++                }
++            ],
++            "name": "getTokenAllowance",
++            "outputs": [
++                {
++                    "internalType": "uint256[5]",
++                    "name": "",
++                    "type": "uint256[5]"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                }
++            ],
++            "name": "addDelegate",
++            "outputs": [],
++            "stateMutability": "nonpayable",
++            "type": "function"
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "delegate",
++                    "type": "address"
++                },
++                {
++                    "internalType": "bool",
++                    "name": "removeAllowances",
++                    "type": "bool"
++                }
++            ],
++            "name": "removeDelegate",
++            "outputs": [],
++            "stateMutability": "nonpayable",
++            "type": "function"
++        },
++        {
++            "inputs": [
++                {
++                    "internalType": "address",
++                    "name": "safe",
++                    "type": "address"
++                },
++                {
++                    "internalType": "uint48",
++                    "name": "start",
++                    "type": "uint48"
++                },
++                {
++                    "internalType": "uint8",
++                    "name": "pageSize",
++                    "type": "uint8"
++                }
++            ],
++            "name": "getDelegates",
++            "outputs": [
++                {
++                    "internalType": "address[]",
++                    "name": "results",
++                    "type": "address[]"
++                },
++                {
++                    "internalType": "uint48",
++                    "name": "next",
++                    "type": "uint48"
++                }
++            ],
++            "stateMutability": "view",
++            "type": "function",
++            "constant": true
++        }
++    ]
++}
+diff --git a/src/allowance-module.ts b/src/allowance-module.ts
+index 1c1661137657dbcc0baffecdb0013cd24093dd26..ada191fde6622375275cdeab77e69a8cc19938b5 100644
+--- a/src/allowance-module.ts
++++ b/src/allowance-module.ts
+@@ -1,10 +1,11 @@
+ import AllowanceModule010 from './assets/allowance-module/v0.1.0/allowance-module.json';
+ import AllowanceModule011 from './assets/allowance-module/v0.1.1/allowance-module.json';
++import AllowanceModule100 from './assets/allowance-module/v1.0.0/allowance-module.json';
+ import { DeploymentFilter, Deployment } from './types';
+ import { applyFilterDefaults, findDeployment } from './utils';
+ 
+ // The array should be sorted from the latest version to the oldest.
+-const ALLOWANCE_MODULE_DEPLOYMENTS: Deployment[] = [AllowanceModule011, AllowanceModule010];
++const ALLOWANCE_MODULE_DEPLOYMENTS: Deployment[] = [AllowanceModule100, AllowanceModule011, AllowanceModule010];
+ 
+ export const getAllowanceModuleDeployment = (filter?: DeploymentFilter): Deployment | undefined => {
+   return findDeployment(applyFilterDefaults(filter), ALLOWANCE_MODULE_DEPLOYMENTS);
+diff --git a/src/assets/allowance-module/v1.0.0/allowance-module.json b/src/assets/allowance-module/v1.0.0/allowance-module.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff6bc0a24e6665c8d33ea8ad994199bb245e90d8
+--- /dev/null
++++ b/src/assets/allowance-module/v1.0.0/allowance-module.json
+@@ -0,0 +1,766 @@
++{
++  "released": true,
++  "contractName": "AllowanceModule",
++  "version": "1.0.0",
++  "networkAddresses": {
++    "1": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "10": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "31": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "143": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "177": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "232": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "239": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "288": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "300": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "314": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "360": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "592": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "747": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "784": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "870": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "904": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "1112": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "1329": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "1480": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "1750": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "1868": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "2222": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "2288": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "2818": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "4114": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "4217": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "4441": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "4663": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "5042": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "5115": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "7560": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "8453": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "9745": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "9746": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "10904": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "13371": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "20310": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "23294": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "23295": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "29032": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "34443": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "36900": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "41923": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "42161": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "42220": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "42431": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "57073": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "60808": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "72957": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "84532": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "99999": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "167013": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "222888": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "560048": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "656476": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "660279": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "763373": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "6281971": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331",
++    "11155111": "0x691f59471Bfd2B7d639DCF74671a2d648ED1E331"
++  },
++  "abi": [
++    {
++      "anonymous": false,
++      "inputs": [
++        {
++          "indexed": true,
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        }
++      ],
++      "name": "AddDelegate",
++      "type": "event"
++    },
++    {
++      "anonymous": false,
++      "inputs": [
++        {
++          "indexed": true,
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        }
++      ],
++      "name": "DeleteAllowance",
++      "type": "event"
++    },
++    {
++      "anonymous": false,
++      "inputs": [
++        {
++          "indexed": true,
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "to",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "uint96",
++          "name": "value",
++          "type": "uint96"
++        },
++        {
++          "indexed": false,
++          "internalType": "uint16",
++          "name": "nonce",
++          "type": "uint16"
++        }
++      ],
++      "name": "ExecuteAllowanceTransfer",
++      "type": "event"
++    },
++    {
++      "anonymous": false,
++      "inputs": [
++        {
++          "indexed": true,
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "paymentToken",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "paymentReceiver",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "uint96",
++          "name": "payment",
++          "type": "uint96"
++        }
++      ],
++      "name": "PayAllowanceTransfer",
++      "type": "event"
++    },
++    {
++      "anonymous": false,
++      "inputs": [
++        {
++          "indexed": true,
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        }
++      ],
++      "name": "RemoveDelegate",
++      "type": "event"
++    },
++    {
++      "anonymous": false,
++      "inputs": [
++        {
++          "indexed": true,
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        }
++      ],
++      "name": "ResetAllowance",
++      "type": "event"
++    },
++    {
++      "anonymous": false,
++      "inputs": [
++        {
++          "indexed": true,
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        },
++        {
++          "indexed": false,
++          "internalType": "uint96",
++          "name": "allowanceAmount",
++          "type": "uint96"
++        },
++        {
++          "indexed": false,
++          "internalType": "uint16",
++          "name": "resetTime",
++          "type": "uint16"
++        }
++      ],
++      "name": "SetAllowance",
++      "type": "event"
++    },
++    {
++      "inputs": [],
++      "name": "ALLOWANCE_TRANSFER_TYPEHASH",
++      "outputs": [
++        {
++          "internalType": "bytes32",
++          "name": "",
++          "type": "bytes32"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [],
++      "name": "DOMAIN_SEPARATOR_TYPEHASH",
++      "outputs": [
++        {
++          "internalType": "bytes32",
++          "name": "",
++          "type": "bytes32"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [],
++      "name": "NAME",
++      "outputs": [
++        {
++          "internalType": "string",
++          "name": "",
++          "type": "string"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [],
++      "name": "VERSION",
++      "outputs": [
++        {
++          "internalType": "string",
++          "name": "",
++          "type": "string"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        }
++      ],
++      "name": "allowances",
++      "outputs": [
++        {
++          "internalType": "uint96",
++          "name": "amount",
++          "type": "uint96"
++        },
++        {
++          "internalType": "uint96",
++          "name": "spent",
++          "type": "uint96"
++        },
++        {
++          "internalType": "uint16",
++          "name": "resetTimeMin",
++          "type": "uint16"
++        },
++        {
++          "internalType": "uint32",
++          "name": "lastResetMin",
++          "type": "uint32"
++        },
++        {
++          "internalType": "uint16",
++          "name": "nonce",
++          "type": "uint16"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        },
++        {
++          "internalType": "uint48",
++          "name": "",
++          "type": "uint48"
++        }
++      ],
++      "name": "delegates",
++      "outputs": [
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "internalType": "uint48",
++          "name": "prev",
++          "type": "uint48"
++        },
++        {
++          "internalType": "uint48",
++          "name": "next",
++          "type": "uint48"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        }
++      ],
++      "name": "delegatesStart",
++      "outputs": [
++        {
++          "internalType": "uint48",
++          "name": "",
++          "type": "uint48"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        },
++        {
++          "internalType": "uint256",
++          "name": "",
++          "type": "uint256"
++        }
++      ],
++      "name": "tokens",
++      "outputs": [
++        {
++          "internalType": "address",
++          "name": "",
++          "type": "address"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        },
++        {
++          "internalType": "uint96",
++          "name": "allowanceAmount",
++          "type": "uint96"
++        },
++        {
++          "internalType": "uint16",
++          "name": "resetTimeMin",
++          "type": "uint16"
++        },
++        {
++          "internalType": "uint32",
++          "name": "resetBaseMin",
++          "type": "uint32"
++        }
++      ],
++      "name": "setAllowance",
++      "outputs": [],
++      "stateMutability": "nonpayable",
++      "type": "function"
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        }
++      ],
++      "name": "resetAllowance",
++      "outputs": [],
++      "stateMutability": "nonpayable",
++      "type": "function"
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        }
++      ],
++      "name": "deleteAllowance",
++      "outputs": [],
++      "stateMutability": "nonpayable",
++      "type": "function"
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "contract GnosisSafe",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        },
++        {
++          "internalType": "address payable",
++          "name": "to",
++          "type": "address"
++        },
++        {
++          "internalType": "uint96",
++          "name": "amount",
++          "type": "uint96"
++        },
++        {
++          "internalType": "address",
++          "name": "paymentToken",
++          "type": "address"
++        },
++        {
++          "internalType": "uint96",
++          "name": "payment",
++          "type": "uint96"
++        },
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "internalType": "bytes",
++          "name": "signature",
++          "type": "bytes"
++        }
++      ],
++      "name": "executeAllowanceTransfer",
++      "outputs": [],
++      "stateMutability": "nonpayable",
++      "type": "function"
++    },
++    {
++      "inputs": [],
++      "name": "getChainId",
++      "outputs": [
++        {
++          "internalType": "uint256",
++          "name": "",
++          "type": "uint256"
++        }
++      ],
++      "stateMutability": "pure",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "to",
++          "type": "address"
++        },
++        {
++          "internalType": "uint96",
++          "name": "amount",
++          "type": "uint96"
++        },
++        {
++          "internalType": "address",
++          "name": "paymentToken",
++          "type": "address"
++        },
++        {
++          "internalType": "uint96",
++          "name": "payment",
++          "type": "uint96"
++        },
++        {
++          "internalType": "uint16",
++          "name": "nonce",
++          "type": "uint16"
++        }
++      ],
++      "name": "generateTransferHash",
++      "outputs": [
++        {
++          "internalType": "bytes32",
++          "name": "",
++          "type": "bytes32"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        }
++      ],
++      "name": "getTokens",
++      "outputs": [
++        {
++          "internalType": "address[]",
++          "name": "",
++          "type": "address[]"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "internalType": "address",
++          "name": "token",
++          "type": "address"
++        }
++      ],
++      "name": "getTokenAllowance",
++      "outputs": [
++        {
++          "internalType": "uint256[5]",
++          "name": "",
++          "type": "uint256[5]"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        }
++      ],
++      "name": "addDelegate",
++      "outputs": [],
++      "stateMutability": "nonpayable",
++      "type": "function"
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "delegate",
++          "type": "address"
++        },
++        {
++          "internalType": "bool",
++          "name": "removeAllowances",
++          "type": "bool"
++        }
++      ],
++      "name": "removeDelegate",
++      "outputs": [],
++      "stateMutability": "nonpayable",
++      "type": "function"
++    },
++    {
++      "inputs": [
++        {
++          "internalType": "address",
++          "name": "safe",
++          "type": "address"
++        },
++        {
++          "internalType": "uint48",
++          "name": "start",
++          "type": "uint48"
++        },
++        {
++          "internalType": "uint8",
++          "name": "pageSize",
++          "type": "uint8"
++        }
++      ],
++      "name": "getDelegates",
++      "outputs": [
++        {
++          "internalType": "address[]",
++          "name": "results",
++          "type": "address[]"
++        },
++        {
++          "internalType": "uint48",
++          "name": "next",
++          "type": "uint48"
++        }
++      ],
++      "stateMutability": "view",
++      "type": "function",
++      "constant": true
++    }
++  ]
++}
