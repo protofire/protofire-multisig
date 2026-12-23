@@ -106,6 +106,9 @@ Supported versions:
 
 - 0.1.0
 - 0.1.1
+- 1.0.0 (requires Safe >= 1.1.1)
+
+New spending limits use the newest version deployed on the chain that the Safe supports. Safes that already have a module enabled keep using it.
 
 ## Architecture
 

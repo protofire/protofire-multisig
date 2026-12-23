@@ -13882,8 +13882,8 @@ __metadata:
 
 "@safe-global/safe-modules-deployments@patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch":
   version: 3.0.12
-  resolution: "@safe-global/safe-modules-deployments@patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch::version=3.0.12&hash=7e4c45"
-  checksum: 10/302dc288c0e5b6249e5435aba652cdc7ef0b8b363de80eb52e7ee176b9dfdd1d59ac6761dd83950ad1eacb7b90573138bb271777a8f4c37c70ea3e54b9f8ae17
+  resolution: "@safe-global/safe-modules-deployments@patch:@safe-global/safe-modules-deployments@npm%3A3.0.12#~/.yarn/patches/@safe-global-safe-modules-deployments-npm-3.0.12-0768b7dfad.patch::version=3.0.12&hash=18beb6"
+  checksum: 10/4b6d79fe15f4548fc4e7371d1da1fe6f6a006bf7a3cb3ff85a2d617881f819045b9bef70a1b0e1f023bc6f4daa6e07da10ad90a73f37953a937abb27b529b9c4
   languageName: node
   linkType: hard
 
