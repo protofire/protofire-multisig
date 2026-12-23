@@ -420,6 +420,78 @@ describe('safeOverviews', () => {
     })
   })
 
+  describe('excludeBalance', () => {
+    const buildSafeItem = (chainId = '1') => ({
+      address: faker.finance.ethereumAddress(),
+      chainId,
+      isReadOnly: false,
+      isPinned: false,
+      lastVisited: 0,
+      name: undefined,
+    })
+
+    const buildOverview = ({ address, chainId }: { address: string; chainId: string }, fiatTotal: string | null) =>
+      ({
+        address: { value: address },
+        chainId,
+        awaitingConfirmation: null,
+        fiatTotal,
+        owners: [{ value: faker.finance.ethereumAddress() }],
+        threshold: 1,
+        queued: 0,
+      }) as SafeOverview
+
+    it('should ask the store endpoint to exclude the balance', async () => {
+      const safes = [buildSafeItem(), buildSafeItem('10')]
+      const overviews = safes.map((safe) => buildOverview(safe, null))
+      mockQueryAction({ data: overviews })
+
+      const { result } = renderHook(() =>
+        useGetMultipleSafeOverviewsQuery({ currency: 'usd', safes, excludeBalance: true }),
+      )
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBeFalsy()
+      })
+
+      expect(result.current.data).toEqual(overviews)
+      expect(mockedInitiate).toHaveBeenCalledTimes(1)
+      expect(mockedInitiate).toHaveBeenCalledWith({
+        safes: [`1:${safes[0].address}`, `10:${safes[1].address}`],
+        currency: 'usd',
+        trusted: false,
+        walletAddress: undefined,
+        excludeBalance: true,
+      })
+    })
+
+    it('should not share a request with a query that needs balances', async () => {
+      const safe = buildSafeItem()
+      const overviewWithBalance = buildOverview(safe, '100')
+      const overviewWithoutBalance = buildOverview(safe, null)
+      mockQueryAction({ data: [overviewWithBalance] })
+      mockQueryAction({ data: [overviewWithoutBalance] })
+
+      const { result: withBalance } = renderHook(() =>
+        useGetSafeOverviewQuery({ chainId: safe.chainId, safeAddress: safe.address }),
+      )
+      const { result: withoutBalance } = renderHook(() =>
+        useGetMultipleSafeOverviewsQuery({ currency: 'usd', safes: [safe], excludeBalance: true }),
+      )
+
+      await waitFor(() => {
+        expect(withBalance.current.isLoading).toBeFalsy()
+        expect(withoutBalance.current.isLoading).toBeFalsy()
+      })
+
+      expect(mockedInitiate).toHaveBeenCalledTimes(2)
+      expect(mockedInitiate).toHaveBeenNthCalledWith(1, expect.not.objectContaining({ excludeBalance: true }))
+      expect(mockedInitiate).toHaveBeenNthCalledWith(2, expect.objectContaining({ excludeBalance: true }))
+      expect(withBalance.current.data).toEqual(overviewWithBalance)
+      expect(withoutBalance.current.data).toEqual([overviewWithoutBalance])
+    })
+  })
+
   describe('batching behavior', () => {
     beforeEach(() => {
       jest.useFakeTimers()

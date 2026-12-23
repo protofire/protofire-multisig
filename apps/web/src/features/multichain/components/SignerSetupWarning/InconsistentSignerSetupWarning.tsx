@@ -56,7 +56,11 @@ export const InconsistentSignerSetupWarning = () => {
     () => multiChainGroupSafes.filter((safe) => undeployedSafes[safe.chainId]?.[safe.address] === undefined),
     [multiChainGroupSafes, undeployedSafes],
   )
-  const { data: safeOverviews } = useGetMultipleSafeOverviewsQuery({ safes: deployedSafes, currency })
+  const { data: safeOverviews } = useGetMultipleSafeOverviewsQuery({
+    safes: deployedSafes,
+    currency,
+    excludeBalance: true,
+  })
 
   const safeSetups = useMemo(
     () => getSafeSetups(multiChainGroupSafes, safeOverviews ?? [], undeployedSafes),
