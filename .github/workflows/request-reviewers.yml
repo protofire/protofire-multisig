@@ -1,0 +1,33 @@
+name: Request reviewers
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+    branches: ['release/**']
+
+permissions:
+  pull-requests: write
+
+jobs:
+  request:
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.user.type != 'Bot' && github.event.pull_request.requested_reviewers[0] == null }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request reviewers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWERS: ${{ vars.PR_REVIEWERS }}
+          COUNT: 1
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$REVIEWERS" ]; then
+            echo "::error::PR_REVIEWERS repository variable is not set"
+            exit 1
+          fi
+          args=$(tr -d ' ' <<< "$REVIEWERS" | tr ',' '\n' | grep -v '^$' | grep -vix "$AUTHOR" | shuf -n "$COUNT" | sed 's/^/-f reviewers[]=/')
+          if [ -z "$args" ]; then
+            echo "No eligible reviewers"
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" $args
