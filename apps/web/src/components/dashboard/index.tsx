@@ -16,6 +16,7 @@ import { ActionRequiredPanel } from './ActionRequiredPanel'
 import { FEATURES } from '@safe-global/utils/utils/chains'
 import NewsDisclaimers from '@/components/dashboard/NewsCarousel/NewsDisclaimers'
 import NewsCarousel, { type BannerItem } from '@/components/dashboard/NewsCarousel'
+import WhatsNewWidget from '@/components/changelog/WhatsNewWidget'
 import { useVisibleBalances } from '@/hooks/useVisibleBalances'
 import { useIsEarnPromoEnabled } from '@/features/earn'
 import useIsStakingBannerVisible from '@/components/dashboard/StakingBanner/useIsStakingBannerVisible'
@@ -136,6 +137,8 @@ const Dashboard = (): ReactElement => {
           {safe.deployed && <PendingTxsList />}
 
           <SafeHealthChecklist variant="home" />
+
+          <WhatsNewWidget />
 
           <hn.HnPendingBanner />
         </div>

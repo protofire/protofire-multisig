@@ -18,6 +18,7 @@ export const AppRoutes = {
   home: '/home',
   earn: '/earn',
   cookie: '/cookie',
+  changelog: '/changelog',
   bridge: '/bridge',
   addressBook: '/address-book',
   hypernative: {

@@ -24,6 +24,7 @@ const footerPages = [
   AppRoutes.cookie,
   AppRoutes.terms,
   AppRoutes.licenses,
+  AppRoutes.changelog,
 ]
 
 const FooterLink = ({ children, href }: { children: ReactNode; href: string }): ReactElement => {
@@ -123,11 +124,16 @@ const Footer: React.FC<FooterProps> = ({
             </li>
           </>
         )}
+        {isOfficialHost && (
+          <li>
+            <ExternalLink href={`${APP_HOMEPAGE}/releases/tag/v${APP_VERSION}`} noIcon>
+              {versionIcon && <SvgIcon component={GitHubIcon} inheritViewBox fontSize="inherit" sx={{ mr: 0.5 }} />}v
+              {APP_VERSION}
+            </ExternalLink>
+          </li>
+        )}
         <li>
-          <ExternalLink href={`${APP_HOMEPAGE}/releases/tag/v${APP_VERSION}`} noIcon>
-            {versionIcon && <SvgIcon component={GitHubIcon} inheritViewBox fontSize="inherit" sx={{ mr: 0.5 }} />}v
-            {APP_VERSION}
-          </ExternalLink>
+          <FooterLink href={getHref(AppRoutes.changelog)}>Changelog</FooterLink>
         </li>
         <li>
           <Typography variant="caption">
