@@ -210,12 +210,22 @@ describe('wallets', () => {
 
     it('should return true for TronLink when tronWeb is ready with a connected address', async () => {
       ;(window as { tronLink?: unknown }).tronLink = {
-        tronWeb: { ready: true, defaultAddress: { hex: '41deadbeef' } },
+        tronWeb: { ready: true, defaultAddress: { hex: '41deadbeef' }, fullNode: { host: 'https://api.trongrid.io' } },
       }
 
       const result = await isWalletUnlocked('TronLink')
 
       expect(result).toBe(true)
+    })
+
+    it('should return false for TronLink when the full node is not known yet', async () => {
+      ;(window as { tronLink?: unknown }).tronLink = {
+        tronWeb: { ready: true, defaultAddress: { hex: '41deadbeef' } },
+      }
+
+      const result = await isWalletUnlocked('TronLink')
+
+      expect(result).toBe(false)
     })
   })
 })
