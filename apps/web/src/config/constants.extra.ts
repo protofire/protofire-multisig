@@ -23,6 +23,13 @@ export const MCP_URL = process.env.NEXT_PUBLIC_MCP_URL || ''
 export const LIFI_WIDGET_URL = process.env.NEXT_PUBLIC_LIFI_WIDGET_URL || 'https://lifi-swap.safe.protofire.io/'
 export const LIFI_INTEGRATOR_ID = 'protofire-safe'
 
+export const SIMPLESWAP_WIDGET_BASE_URL =
+  process.env.NEXT_PUBLIC_SIMPLESWAP_WIDGET_BASE_URL || 'https://simpleswap.io/widget/'
+export const SIMPLESWAP_SWAP_WIDGET_ID =
+  process.env.NEXT_PUBLIC_SIMPLESWAP_SWAP_WIDGET_ID || 'a8c5c511-2bda-487e-9981-b95027092d9e'
+export const SIMPLESWAP_BRIDGE_WIDGET_ID =
+  process.env.NEXT_PUBLIC_SIMPLESWAP_BRIDGE_WIDGET_ID || 'e6722ae4-740c-4398-ba05-4b1b8dedc637'
+
 export const OZ_SAFE_UTILS_URL = 'https://safeutils.openzeppelin.com'
 export const PROTOFIRE_SAFE_UTILS_URL = 'https://safeutils.protofire.io'
 
