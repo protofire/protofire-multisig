@@ -5,10 +5,15 @@ import { setDarkMode } from '@/store/settingsSlice'
 import { useDarkMode } from '@/hooks/useDarkMode'
 import { useAppDispatch } from '@/store'
 import { LS_KEY } from '@/config/gateway'
+import { useLoadFeature } from '@/features/__core__'
+import { HintsFeature, useHintsDebugMode, useHintsDevOverride } from '@/features/hints'
 
 const DebugToggle = (): ReactElement => {
   const dispatch = useAppDispatch()
   const isDarkMode = useDarkMode()
+  const [isHintsOverride, setIsHintsOverride] = useHintsDevOverride()
+  const [isHintsDebug, setIsHintsDebug] = useHintsDebugMode()
+  const { HintsDebugPanel } = useLoadFeature(HintsFeature)
 
   const [isProdGateway = false, setIsProdGateway] = useLocalStorage<boolean>(LS_KEY)
 
@@ -27,6 +32,15 @@ const DebugToggle = (): ReactElement => {
         label="Dark mode"
       />
       <FormControlLabel control={<Switch checked={isProdGateway} onChange={onToggleGateway} />} label="Use prod CGW" />
+      <FormControlLabel
+        control={<Switch checked={isHintsOverride} onChange={(_, checked) => setIsHintsOverride(checked)} />}
+        label="Force hints on"
+      />
+      <FormControlLabel
+        control={<Switch checked={isHintsDebug} onChange={(_, checked) => setIsHintsDebug(checked)} />}
+        label="Hints debug"
+      />
+      <HintsDebugPanel />
     </Box>
   )
 }

@@ -72,6 +72,7 @@ export enum FEATURES {
   ROOTSTOCK_SUPPORT = 'ROOTSTOCK_SUPPORT', // gates Rootstock-specific signing, address and derivation handling
   SAFENET_CHECKS = 'SAFENET_CHECKS',
   SAFE_HEALTH = 'SAFE_HEALTH',
+  FEATURE_HINTS = 'FEATURE_HINTS',
 }
 
 export const MIN_SAFE_VERSION = '1.3.0'
