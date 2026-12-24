@@ -9,6 +9,7 @@ import { isTronChain } from '@/utils/tron-chains'
 import { isHederaChain } from '@/utils/hedera'
 import type { Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
 import { PRIVATE_KEY_MODULE_LABEL } from '@/services/private-key-module/constants'
+import { isTronWebUnlocked, readTronWeb } from '@/services/onboard/tronlink-module'
 import { type JsonRpcProvider } from 'ethers'
 
 const WALLETCONNECT = 'WalletConnect'
@@ -152,11 +153,10 @@ export const isWalletUnlocked = async (walletName: string): Promise<boolean | un
   // TronLink: check if the extension is available and has a connected address
   if (walletName === 'TronLink') {
     if (typeof window === 'undefined') return false
-    const tw = window.tronLink?.tronWeb || window.tronWeb
     // Must be a strict boolean: `undefined` (no tronWeb yet) is read by connectLastWallet as
     // "unknown, try autoconnect with modals enabled" — but the TronLink module returns null
     // without window.tronLink, so that autoconnect would open a wallet modal that never closes.
-    return !!(tw?.ready && tw?.defaultAddress?.hex)
+    return isTronWebUnlocked(readTronWeb())
   }
 
   const METAMASK_LIKE = ['MetaMask', 'Rabby Wallet', 'Zerion', 'Ambire']

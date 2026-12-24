@@ -18,6 +18,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import { getLatestSafeVersion } from '@safe-global/utils/utils/chains'
+import { useLoadFeature } from '@/features/__core__'
+import { HintPlacement, HintsFeature } from '@/features/hints'
 
 const SPEED_UP_THRESHOLD_IN_SECONDS = 15
 
@@ -33,10 +35,14 @@ export const CreateSafeStatus = ({
   const router = useRouter()
   const chain = useCurrentChain()
   const dispatch = useAppDispatch()
+  const { LoadingTipSlot } = useLoadFeature(HintsFeature)
+  const [isTipVisible, setIsTipVisible] = useState(false)
 
   const counter = useCounter(pendingSafe?.status.submittedAt)
 
   const isError = status === SafeCreationEvent.FAILED || status === SafeCreationEvent.REVERTED
+  const redirectStatus = chain && isTronChain(chain.chainId) ? SafeCreationEvent.INDEXED : SafeCreationEvent.SUCCESS
+  const isWaiting = !isError && status !== redirectStatus && status !== SafeCreationEvent.INDEXED
 
   useEffect(() => {
     const unsubFns = Object.entries(safeCreationPendingStatuses).map(([event]) =>
@@ -56,17 +62,27 @@ export const CreateSafeStatus = ({
 
   useEffect(() => {
     const resolvedAddress = createdSafeAddress || safeAddress
-    if (!chain || !resolvedAddress) return
+    if (!chain || !resolvedAddress || isTipVisible) return
 
-    const redirectStatus = isTronChain(chain.chainId) ? SafeCreationEvent.INDEXED : SafeCreationEvent.SUCCESS
-
-    if (status === redirectStatus) {
+    if (status === redirectStatus || status === SafeCreationEvent.INDEXED) {
       const redirect = getRedirect(chain.shortName, resolvedAddress, router.query?.safeViewRedirectURL)
       if (typeof redirect !== 'string' || redirect.startsWith('/')) {
         router.push(redirect)
       }
     }
-  }, [dispatch, chain, data.name, data.owners, data.threshold, router, safeAddress, createdSafeAddress, status])
+  }, [
+    dispatch,
+    chain,
+    data.name,
+    data.owners,
+    data.threshold,
+    router,
+    safeAddress,
+    createdSafeAddress,
+    status,
+    redirectStatus,
+    isTipVisible,
+  ])
 
   useEffect(() => {
     if (!setProgressColor) return
@@ -115,6 +131,14 @@ export const CreateSafeStatus = ({
         }}
       >
         <StatusMessage status={status} isError={isError} pendingSafe={pendingSafe} />
+
+        <LoadingTipSlot
+          placement={HintPlacement.SAFE_CREATION_LOADING}
+          isLoading={isWaiting}
+          hasUserActed
+          onVisibleChange={setIsTipVisible}
+          sx={{ mt: 5, textAlign: 'left' }}
+        />
 
         {counter && counter > SPEED_UP_THRESHOLD_IN_SECONDS && !isError && (
           <Alert severity="warning" icon={<SvgIcon component={Rocket} />} sx={{ mt: 5 }}>

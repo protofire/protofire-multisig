@@ -10,6 +10,8 @@ import { BatchExecuteHoverContext } from '@/components/transactions/BatchExecute
 import css from './styles.module.css'
 import classNames from 'classnames'
 import { trackEvent, TX_LIST_EVENTS } from '@/services/analytics'
+import { useLoadFeature } from '@/features/__core__'
+import { HintsFeature } from '@/features/hints'
 
 type ExpandableTransactionItemProps = {
   isConflictGroup?: boolean
@@ -26,50 +28,55 @@ const ExpandableTransactionItem = ({
   testId,
 }: ExpandableTransactionItemProps & { testId?: string }) => {
   const hoverContext = useContext(BatchExecuteHoverContext)
+  const { QueueTxHint } = useLoadFeature(HintsFeature)
 
   const isBatched = hoverContext.activeHover.includes(item.transaction.id)
 
   return (
-    <Accordion
-      disableGutters
-      TransitionProps={{
-        mountOnEnter: true,
-        unmountOnExit: false,
-      }}
-      elevation={0}
-      defaultExpanded={!!txDetails}
-      className={classNames(css.listItem, { [css.batched]: isBatched })}
-      data-testid={testId}
-      onChange={(_, expanded) => {
-        if (expanded) {
-          trackEvent(TX_LIST_EVENTS.EXPAND_TRANSACTION)
-        }
-      }}
-    >
-      <AccordionSummary
-        expandIcon={<ExpandMoreIcon />}
-        sx={{
-          justifyContent: 'flex-start',
-          overflowX: 'auto',
-          ['.MuiAccordionSummary-content, .MuiAccordionSummary-content.Mui-expanded']: {
-            overflow: 'hidden',
-            margin: 0,
-            padding: '12px 0',
-          },
+    <>
+      <Accordion
+        disableGutters
+        TransitionProps={{
+          mountOnEnter: true,
+          unmountOnExit: false,
         }}
-        component="div"
+        elevation={0}
+        defaultExpanded={!!txDetails}
+        className={classNames(css.listItem, { [css.batched]: isBatched })}
+        data-testid={testId}
+        onChange={(_, expanded) => {
+          if (expanded) {
+            trackEvent(TX_LIST_EVENTS.EXPAND_TRANSACTION)
+          }
+        }}
       >
-        <TxSummary item={item} isConflictGroup={isConflictGroup} isBulkGroup={isBulkGroup} />
-      </AccordionSummary>
+        <AccordionSummary
+          expandIcon={<ExpandMoreIcon />}
+          sx={{
+            justifyContent: 'flex-start',
+            overflowX: 'auto',
+            ['.MuiAccordionSummary-content, .MuiAccordionSummary-content.Mui-expanded']: {
+              overflow: 'hidden',
+              margin: 0,
+              padding: '12px 0',
+            },
+          }}
+          component="div"
+        >
+          <TxSummary item={item} isConflictGroup={isConflictGroup} isBulkGroup={isBulkGroup} />
+        </AccordionSummary>
 
-      <AccordionDetails data-testid="accordion-details" sx={{ padding: 0 }}>
-        {isCreationTxInfo(item.transaction.txInfo) ? (
-          <CreateTxInfo txSummary={item.transaction} />
-        ) : (
-          <TxDetails txSummary={item.transaction} txDetails={txDetails} />
-        )}
-      </AccordionDetails>
-    </Accordion>
+        <AccordionDetails data-testid="accordion-details" sx={{ padding: 0 }}>
+          {isCreationTxInfo(item.transaction.txInfo) ? (
+            <CreateTxInfo txSummary={item.transaction} />
+          ) : (
+            <TxDetails txSummary={item.transaction} txDetails={txDetails} />
+          )}
+        </AccordionDetails>
+      </Accordion>
+
+      <QueueTxHint txId={item.transaction.id} />
+    </>
   )
 }
 

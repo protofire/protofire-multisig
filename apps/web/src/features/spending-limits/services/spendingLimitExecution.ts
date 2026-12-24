@@ -39,7 +39,7 @@ export const createNewSpendingLimitTx = async (
   let spendingLimitAddress = deployed && getDeployedSpendingLimitModuleAddress(chainId, safeModules)
   const isModuleEnabled = !!spendingLimitAddress
   if (!isModuleEnabled) {
-    spendingLimitAddress = getLatestSpendingLimitAddress(chainId)
+    spendingLimitAddress = getLatestSpendingLimitAddress(chainId, sdk.getContractVersion())
   }
   if (!spendingLimitAddress) return
 

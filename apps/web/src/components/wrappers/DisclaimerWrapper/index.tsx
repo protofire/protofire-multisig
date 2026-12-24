@@ -1,5 +1,5 @@
 import { Stack } from '@mui/material'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 import Disclaimer from '@/components/common/Disclaimer'
 import WidgetDisclaimer from '@/components/common/WidgetDisclaimer'
@@ -11,11 +11,13 @@ export function _DisclaimerWrapper({
   children,
   localStorageKey,
   widgetName,
+  extraNote,
   getLocalStorage,
 }: {
   children: ReactElement
   localStorageKey: string
   widgetName: string
+  extraNote?: ReactNode
   getLocalStorage: typeof useLocalStorage
 }): ReactElement | null {
   const [hasConsented = false, setHasConsented] = getLocalStorage<boolean>(localStorageKey)
@@ -29,7 +31,7 @@ export function _DisclaimerWrapper({
       <Stack direction="column" alignItems="center" justifyContent="center" flex={1}>
         <Disclaimer
           title="Note"
-          content={<WidgetDisclaimer widgetName={widgetName} />}
+          content={<WidgetDisclaimer widgetName={widgetName} extraNote={extraNote} />}
           onAccept={onAccept}
           buttonText="Continue"
         />

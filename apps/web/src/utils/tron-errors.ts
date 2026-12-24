@@ -1,5 +1,7 @@
 import { isTronChain } from '@/utils/tron'
 
+export const TRON_LINK_LOCKED_MESSAGE = 'TronLink is locked. Unlock TronLink and try again.'
+
 const TRON_ERROR_PATTERNS: Array<{
   pattern: RegExp
   message: string

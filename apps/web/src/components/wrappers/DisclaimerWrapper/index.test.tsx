@@ -37,4 +37,14 @@ describe('DisclaimerWrapper', () => {
 
     expect(queryByText('Consent given')).toBeTruthy()
   })
+
+  it('should show the extra note in the disclaimer when provided', () => {
+    const { getByText } = render(
+      <DisclaimerWrapper localStorageKey="extraNoteKey" widgetName="name" extraNote="Extra provider note">
+        <>Consent given</>
+      </DisclaimerWrapper>,
+    )
+
+    expect(getByText('Extra provider note')).toBeInTheDocument()
+  })
 })

@@ -1,6 +1,7 @@
 import ExternalLink from '@/components/common/ExternalLink'
 import { AppRoutes } from '@/config/routes'
 import { Typography } from '@mui/material'
+import type { ReactNode } from 'react'
 
 import css from './styles.module.css'
 
@@ -8,7 +9,12 @@ const linkSx = {
   textDecoration: 'none',
 }
 
-const WidgetDisclaimer = ({ widgetName }: { widgetName: string }) => (
+type WidgetDisclaimerProps = {
+  widgetName: string
+  extraNote?: ReactNode
+}
+
+const WidgetDisclaimer = ({ widgetName, extraNote }: WidgetDisclaimerProps) => (
   <div className={css.disclaimerContainer}>
     <div className={css.disclaimerInner}>
       <Typography mb={4} mt={4}>
@@ -20,6 +26,8 @@ const WidgetDisclaimer = ({ widgetName }: { widgetName: string }) => (
         third party terms & conditions. We are not liable for any loss you may suffer in connection with interacting
         with the widget, which is at your own risk.
       </Typography>
+
+      {extraNote && <Typography mb={4}>{extraNote}</Typography>}
 
       <Typography mb={4}>
         Our{' '}

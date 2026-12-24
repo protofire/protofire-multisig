@@ -83,6 +83,7 @@ import PkModulePopup from '@/services/private-key-module/PkModulePopup'
 import GeoblockingProvider from '@/components/common/GeoblockingProvider'
 import { useVisitedSafes } from '@/features/myAccounts'
 import { usePortfolioRefetchOnTxHistory } from '@/features/portfolio'
+import { useTrackSafeVisit, useTrackTxCreation } from '@/features/hints'
 import { GATEWAY_URL } from '@/config/gateway'
 import { captureException, initObservability } from '@/services/observability'
 import useMixpanel from '@/services/analytics/useMixpanel'
@@ -122,6 +123,8 @@ const InitApp = (): null => {
   useBeamer()
   useVisitedSafes()
   usePortfolioRefetchOnTxHistory()
+  useTrackTxCreation()
+  useTrackSafeVisit()
   useSafeLabsTerms() // Automatically disconnect wallets if terms not accepted and feature is enabled
 
   return null

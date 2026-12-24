@@ -20,10 +20,13 @@ export const additionalSafesRtkApi = cgwClient
     endpoints: (build) => ({
       safesGetOverviewForMany: build.query<
         SafesGetSafeOverviewV2ApiResponse,
-        Omit<SafesGetSafeOverviewV2ApiArg, 'safes'> & { safes: string[] }
+        Omit<SafesGetSafeOverviewV2ApiArg, 'safes'> & {
+          safes: string[]
+          excludeBalance?: boolean
+        }
       >({
         async queryFn(args, _api, _extraOptions, fetchWithBaseQuery) {
-          const { safes, currency, trusted, walletAddress } = args
+          const { safes, currency, trusted, walletAddress, excludeBalance } = args
           const chunkedSafes = chunkArray(safes, MAX_SAFES_PER_REQUEST)
 
           let combinedData: SafesGetSafeOverviewV2ApiResponse = []
@@ -43,6 +46,7 @@ export const additionalSafesRtkApi = cgwClient
                 safes: chunkArg.safes,
                 trusted: chunkArg.trusted,
                 wallet_address: chunkArg.walletAddress,
+                exclude_balance: excludeBalance || undefined,
               },
             })
 
