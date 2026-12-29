@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactElement } from 'react'
-import { Box, Divider, Drawer } from '@mui/material'
+import { Box, Drawer } from '@mui/material'
 import ChevronRight from '@mui/icons-material/ChevronRight'
 
 import ChainIndicator from '@/components/common/ChainIndicator'
@@ -50,8 +50,6 @@ const Sidebar = (): ReactElement => {
             flex: 1,
           }}
         />
-
-        <Divider flexItem sx={{ borderColor: 'background.main' }} />
 
         <SidebarFooter />
       </div>

@@ -47,3 +47,9 @@ export const ERC8176_TRUSTED_ATTESTERS = (
   .split(',')
   .map((address) => address.trim())
   .filter(Boolean)
+
+export const ETC_SPONSOR = {
+  chainId: '61', // Ethereum Classic mainnet
+  name: 'Classix',
+  url: 'https://classix.dev',
+}

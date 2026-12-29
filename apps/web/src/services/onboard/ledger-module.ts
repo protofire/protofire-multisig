@@ -16,9 +16,13 @@ const LEDGER_LIVE_PATH: DerivationPath = "44'/60'"
 const LEDGER_LEGACY_PATH: DerivationPath = "44'/60'/0'"
 const ROOTSTOCK_MAINNET_PATH: DerivationPath = "44'/137'/0'/0"
 const ROOTSTOCK_TESTNET_PATH: DerivationPath = "44'/37310'/0'/0"
+const ETHEREUM_CLASSIC_PATH: DerivationPath = "44'/61'/0'/0"
 
 const ROOTSTOCK_MAINNET_PREFIX = "44'/137'"
 const ROOTSTOCK_TESTNET_PREFIX = "44'/37310'"
+const ETHEREUM_CLASSIC_PREFIX = "44'/61'"
+
+const ETHEREUM_CLASSIC_CHAIN_ID = 61
 
 const DEFAULT_BASE_PATHS: Array<BasePath> = [
   {
@@ -42,6 +46,13 @@ const ROOTSTOCK_BASE_PATHS: Array<BasePath> = [
   },
 ]
 
+const ETHEREUM_CLASSIC_BASE_PATHS: Array<BasePath> = [
+  {
+    label: 'Ethereum Classic',
+    value: ETHEREUM_CLASSIC_PATH,
+  },
+]
+
 const isRskDerivationPath = (derivationPath: string): boolean =>
   derivationPath.startsWith(ROOTSTOCK_MAINNET_PREFIX) || derivationPath.startsWith(ROOTSTOCK_TESTNET_PREFIX)
 
@@ -49,13 +60,24 @@ const isRskDerivationPath = (derivationPath: string): boolean =>
 const isRskAccountPath = (isRsk: boolean, derivationPath: string): boolean =>
   isRsk && isRskDerivationPath(derivationPath)
 
-const getBasePaths = (isRsk: boolean): Array<BasePath> =>
-  isRsk ? [...DEFAULT_BASE_PATHS, ...ROOTSTOCK_BASE_PATHS] : DEFAULT_BASE_PATHS
+const isEtcDerivationPath = (derivationPath: string): boolean => derivationPath.startsWith(ETHEREUM_CLASSIC_PREFIX)
 
-const isBasePath = (isRsk: boolean, derivationPath: string): boolean =>
-  getBasePaths(isRsk).some((basePath) => basePath.value === derivationPath)
+// The Ethereum Classic app signs only on Ethereum Classic. Elsewhere the Ethereum app serves the path
+const isEtcAccountPath = (isEtc: boolean, derivationPath: string): boolean =>
+  isEtc && isEtcDerivationPath(derivationPath)
 
-// Rootstock paths are served by the Rootstock app, so the Ethereum app must not be auto-opened
+type BasePathOptions = { isRsk: boolean; isEtc: boolean }
+
+const getBasePaths = ({ isRsk, isEtc }: BasePathOptions): Array<BasePath> => [
+  ...DEFAULT_BASE_PATHS,
+  ...(isRsk ? ROOTSTOCK_BASE_PATHS : []),
+  ...(isEtc ? ETHEREUM_CLASSIC_BASE_PATHS : []),
+]
+
+const isBasePath = (options: BasePathOptions, derivationPath: string): boolean =>
+  getBasePaths(options).some((basePath) => basePath.value === derivationPath)
+
+// Rootstock and Ethereum Classic paths are served by their own apps, so the Ethereum app must not be auto-opened
 const skipOpenAppOption = (skipOpenApp: boolean) => (skipOpenApp ? { skipOpenApp: true } : {})
 
 const skipOpenAppArgs = (skipOpenApp: boolean): [{ skipOpenApp: true }] | [] =>
@@ -74,19 +96,27 @@ type LegacyTxOverrides = {
   maxPriorityFeePerGas: null
 }
 
+type LegacyTxNetwork = { name: string; keepsEip1559Fees: boolean }
+
+const ROOTSTOCK_LEGACY_TX: LegacyTxNetwork = { name: 'Rootstock', keepsEip1559Fees: true }
+const ETHEREUM_CLASSIC_LEGACY_TX: LegacyTxNetwork = { name: 'Ethereum Classic', keepsEip1559Fees: false }
+
 /**
- * Rootstock only accepts legacy transactions, while ethers infers a typed transaction otherwise.
- * Type 0 is pinned whenever the EIP-1559 fee-cap pair is not complete.
+ * Rootstock and Ethereum Classic need legacy transactions, while ethers infers a typed transaction otherwise.
+ * On Rootstock a complete EIP-1559 fee-cap pair is kept. Ethereum Classic nodes reject type 2 transactions.
  */
-function getRskLegacyTxOverrides(isRsk: boolean, txParams: LedgerTxParams): Partial<LegacyTxOverrides> {
+function getLegacyTxOverrides(
+  network: LegacyTxNetwork | undefined,
+  txParams: LedgerTxParams,
+): Partial<LegacyTxOverrides> {
   const hasEip1559Fees = Boolean(txParams.maxFeePerGas && txParams.maxPriorityFeePerGas)
-  if (!isRsk || hasEip1559Fees) {
+  if (!network || (network.keepsEip1559Fees && hasEip1559Fees)) {
     return {}
   }
 
   const gasPrice = txParams.gasPrice ? BigInt(txParams.gasPrice) : 0n
   if (gasPrice === 0n) {
-    throw new Error('Rootstock legacy transactions require a gas price')
+    throw new Error(`${network.name} legacy transactions require a gas price`)
   }
 
   return { type: 0, gasPrice, maxFeePerGas: null, maxPriorityFeePerGas: null }
@@ -128,8 +158,19 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
         let currentAccount: Account | null = null
         // Web3-Onboard chain ids are hex strings, e.g. '0x1e' for Rootstock mainnet
         const isRskNetwork = (): boolean => rootstockChainIds.includes(String(Number(currentChain.id)))
+        const isEtcNetwork = (): boolean => Number(currentChain.id) === ETHEREUM_CLASSIC_CHAIN_ID
+        const getLegacyTxNetwork = (): LegacyTxNetwork | undefined => {
+          if (isRskNetwork()) return ROOTSTOCK_LEGACY_TX
+          if (isEtcNetwork()) return ETHEREUM_CLASSIC_LEGACY_TX
+        }
         // The account modal fixes its path list on open, before the user picks a network in it
-        const hasRskChains = rootstockChainIds.length > 0
+        const basePathOptions: BasePathOptions = {
+          isRsk: rootstockChainIds.length > 0,
+          isEtc: chains.some((chain) => Number(chain.id) === ETHEREUM_CLASSIC_CHAIN_ID),
+        }
+
+        const shouldSkipOpenApp = (derivationPath: string): boolean =>
+          isRskAccountPath(isRskNetwork(), derivationPath) || isEtcAccountPath(isEtcNetwork(), derivationPath)
 
         // Sets the current chain and emits the chainChanged event
         function setCurrentChain(chainId: Chain['id']): void {
@@ -229,7 +270,7 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
                 nonce: parseInt(nonce, 16),
                 to: txParams.to,
                 value: txParams.value ? BigInt(txParams.value) : null,
-                ...getRskLegacyTxOverrides(isRskNetwork(), txParams),
+                ...getLegacyTxOverrides(getLegacyTxNetwork(), txParams),
               })
 
               // Calculate hash and show comparison dialog before signing
@@ -245,7 +286,7 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
                 transaction.signature = await ledgerSdk.signTransaction(
                   derivationPath,
                   hexaStringToBuffer(transaction.unsignedSerialized)!,
-                  isRskAccountPath(isRskNetwork(), derivationPath),
+                  shouldSkipOpenApp(derivationPath),
                 )
 
                 // Hide dialog after successful signing
@@ -275,11 +316,7 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
               // the Ledger device shows plain hex (e.g. 0xdeadbeef).
               const message = args.params[1]
               const derivationPath = getAssertedDerivationPath()
-              const signature = await ledgerSdk.signMessage(
-                derivationPath,
-                message,
-                isRskAccountPath(isRskNetwork(), derivationPath),
-              )
+              const signature = await ledgerSdk.signMessage(derivationPath, message, shouldSkipOpenApp(derivationPath))
               return Signature.from(signature).serialized
             },
             personal_sign: async (args) => {
@@ -296,7 +333,7 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
               const signature = await ledgerSdk.signTypedData(
                 derivationPath,
                 typedData,
-                isRskAccountPath(isRskNetwork(), derivationPath),
+                shouldSkipOpenApp(derivationPath),
               )
               return Signature.from(signature).serialized
             },
@@ -337,7 +374,7 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
          */
         async function getAccounts(): Promise<Array<Account>> {
           const accounts = await accountSelect({
-            basePaths: getBasePaths(hasRskChains),
+            basePaths: getBasePaths(basePathOptions),
             assets: DEFAULT_ASSETS,
             chains,
             scanAccounts: deriveAccounts,
@@ -363,7 +400,7 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
           const provider = new JsonRpcProvider(currentChain.rpcUrl)
 
           // Only return exact account from custom derivation
-          if (!isBasePath(hasRskChains, args.derivationPath)) {
+          if (!isBasePath(basePathOptions, args.derivationPath)) {
             const account = await deriveAccount({ ...args, provider })
             return [account]
           }
@@ -404,7 +441,10 @@ export function ledgerModule(rootstockChainIds: string[] = []): WalletInit {
           asset: Asset
         }): Promise<Account> {
           const isRskPath = isRskAccountPath(isRskNetwork(), args.derivationPath)
-          const { address: deviceAddress } = await ledgerSdk.getAddress(args.derivationPath, isRskPath)
+          const { address: deviceAddress } = await ledgerSdk.getAddress(
+            args.derivationPath,
+            shouldSkipOpenApp(args.derivationPath),
+          )
           // Rootstock devices return EIP-1191 checksums, which ethers rejects unless normalized
           const address = isRskPath ? (getRskAddress(deviceAddress) as `0x${string}`) : deviceAddress
           const balance = await args.provider.getBalance(address)
