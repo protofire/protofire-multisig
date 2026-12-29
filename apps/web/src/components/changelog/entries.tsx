@@ -24,7 +24,7 @@ export type ChangelogEntry = {
   feature?: FEATURES
   networks?: string[]
   demo?: ComponentType
-  image?: { src: string; alt: string }
+  image?: { src: string; alt: string; width: number; height: number }
   cta?: { label: string; href: string }
 }
 
@@ -40,6 +40,8 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     image: {
       src: '/images/changelog/private-queue-light.png',
       alt: 'Private queue screen: a field to paste a private link, and a table with one transaction',
+      width: 2510,
+      height: 656,
     },
   },
   {
@@ -60,6 +62,8 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     image: {
       src: '/images/changelog/safe-setup.png',
       alt: 'Safe setup card with six checks: signers and threshold, contract version, Safe modules, transaction guard, fallback handler and account recovery',
+      width: 2068,
+      height: 542,
     },
   },
   {
@@ -110,6 +114,8 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     image: {
       src: '/images/changelog/sponsored-transactions.png',
       alt: 'Safe creation step: pay now as a sponsored free transaction, with gas fees sponsored by Protofire',
+      width: 1390,
+      height: 494,
     },
   },
   {
@@ -122,6 +128,8 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     image: {
       src: '/images/changelog/pay-from-safe.png',
       alt: 'Pay from Safe switched on, with DAI as the fee token and the estimated fee paid from the Safe balance',
+      width: 1286,
+      height: 486,
     },
   },
   {
@@ -142,6 +150,8 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     image: {
       src: '/images/changelog/tron.png',
       alt: 'Safe creation review on Tron Mainnet: a Tron signer address, a threshold of 1 out of 1 and the network fee in TRX',
+      width: 1492,
+      height: 718,
     },
   },
   {

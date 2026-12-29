@@ -6,7 +6,7 @@ import { CookieAndTermType, hasConsentFor } from '@/store/cookiesAndTermsSlice'
 import { openCookieBanner } from '@/store/popupSlice'
 import BeamerIcon from '@/public/images/sidebar/whats-new.svg'
 import HelpCenterIcon from '@/public/images/sidebar/help-center.svg'
-import { Divider, IconButton, ListItem, Stack, SvgIcon, Box, Link } from '@mui/material'
+import { Divider, IconButton, ListItem, Stack, SvgIcon, Box, Link, Tooltip } from '@mui/material'
 import DebugToggle from '../DebugToggle'
 import SponsoredDivider from '../SponsoredDivider'
 import { IS_PRODUCTION } from '@/config/constants'
@@ -137,15 +137,17 @@ const SidebarFooter = (): ReactElement => {
               {...OVERVIEW_EVENTS.WHATS_NEW}
               mixpanelParams={{ [MixpanelEventParams.SIDEBAR_ELEMENT]: "What's New" }}
             >
-              <IconButton
-                component={NextLink}
-                href={AppRoutes.changelog}
-                aria-label="What's new"
-                data-testid="list-item-whats-new"
-                color="primary"
-              >
-                <SvgIcon component={BeamerIcon} inheritViewBox fontSize="small" />
-              </IconButton>
+              <Tooltip title="See the latest features, updates and fixes" placement="right" arrow>
+                <IconButton
+                  component={NextLink}
+                  href={AppRoutes.changelog}
+                  aria-label="What's new"
+                  data-testid="list-item-whats-new"
+                  color="primary"
+                >
+                  <SvgIcon component={BeamerIcon} inheritViewBox fontSize="small" />
+                </IconButton>
+              </Tooltip>
             </Track>
           </Box>
         )}
