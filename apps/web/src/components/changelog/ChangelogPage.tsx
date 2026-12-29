@@ -3,15 +3,17 @@ import NextLink from 'next/link'
 import { useRouter } from 'next/router'
 import groupBy from 'lodash/groupBy'
 import omit from 'lodash/omit'
-import { Box, Button, Chip, Pagination, Paper, Stack, Typography } from '@mui/material'
-import { CHANGELOG_ENTRIES, CHANGELOG_TAGS, type ChangelogEntry, type ChangelogTag } from './entries'
+import type { ParsedUrlQuery } from 'querystring'
+import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
+import InfiniteScroll from '@/components/common/InfiniteScroll'
+import { CHANGELOG_ENTRIES, CHANGELOG_TAGS, type ChangelogEntry } from './entries'
 import NetworkList from './NetworkList'
 import TagChip from './TagChip'
 
 const FILTERS = ['All', ...CHANGELOG_TAGS] as const
 type Filter = (typeof FILTERS)[number]
-const DEFAULT_FILTER: Filter = 'Features'
-export const PAGE_SIZE = 5
+const DEFAULT_FILTER: Filter = 'All'
+export const BATCH_SIZE = 6
 
 const toSlug = (filter: Filter): string => filter.toLowerCase()
 
@@ -19,12 +21,13 @@ const first = (value?: string | string[]): string | undefined => (Array.isArray(
 
 const parseFilter = (value?: string): Filter => FILTERS.find((filter) => toSlug(filter) === value) ?? DEFAULT_FILTER
 
-const parsePage = (value: string | undefined, pageCount: number): number =>
-  Math.min(Math.max(Number(value) || 1, 1), pageCount)
+type Range = { from?: string; to?: string }
 
-const byTag = (tag: ChangelogTag): ChangelogEntry[] => CHANGELOG_ENTRIES.filter((entry) => entry.tag === tag)
-
-const getPageOf = (index: number): number => Math.floor(index / PAGE_SIZE) + 1
+const getEntries = (filter: Filter, { from, to }: Range): ChangelogEntry[] =>
+  CHANGELOG_ENTRIES.filter(
+    ({ tag, released }) =>
+      (filter === 'All' || tag === filter) && (!from || released >= from) && (!to || released <= to),
+  )
 
 const formatMonth = (released: string): string =>
   new Date(`${released}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -55,6 +58,7 @@ const EntryCard = ({ entry }: { entry: ChangelogEntry }): ReactElement => {
             display: 'block',
             width: '100%',
             height: 'auto',
+            aspectRatio: `${image.width} / ${image.height}`,
             borderRadius: 1,
             border: 1,
             borderColor: 'border.light',
@@ -80,28 +84,28 @@ const EntryCard = ({ entry }: { entry: ChangelogEntry }): ReactElement => {
 const ChangelogPage = (): ReactElement => {
   const router = useRouter()
   const [linked, setLinked] = useState<ChangelogEntry>()
+  const [revealed, setRevealed] = useState(BATCH_SIZE)
 
-  const filter = linked ? linked.tag : parseFilter(first(router.query.tag))
-  const entries = filter === 'All' ? CHANGELOG_ENTRIES : byTag(filter)
-  const pageCount = Math.max(getPageOf(entries.length - 1), 1)
-  const page = linked ? getPageOf(entries.indexOf(linked)) : parsePage(first(router.query.page), pageCount)
-  const months = Object.entries(groupBy(entries.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), 'released'))
+  const filter = linked ? DEFAULT_FILTER : parseFilter(first(router.query.tag))
+  const range: Range = linked ? {} : { from: first(router.query.from), to: first(router.query.to) }
+  const entries = getEntries(filter, range)
+  const shown = Math.max(revealed, linked ? entries.indexOf(linked) + 1 : 0)
+  const months = Object.entries(groupBy(entries.slice(0, shown), 'released'))
 
-  const setView = (nextFilter: Filter, nextPage: number) => {
+  const setQuery = (query: ParsedUrlQuery) => {
     setLinked(undefined)
-    router.replace(
-      {
-        pathname: router.pathname,
-        query: {
-          ...omit(router.query, ['tag', 'page']),
-          ...(nextFilter !== DEFAULT_FILTER && { tag: toSlug(nextFilter) }),
-          ...(nextPage > 1 && { page: nextPage }),
-        },
-      },
-      undefined,
-      { shallow: true },
-    )
+    setRevealed(BATCH_SIZE)
+    window.scrollTo({ top: 0 })
+    router.replace({ pathname: router.pathname, query }, undefined, { shallow: true })
   }
+
+  const setFilter = (nextFilter: Filter) =>
+    setQuery({
+      ...omit(router.query, 'tag'),
+      ...(nextFilter !== DEFAULT_FILTER && { tag: toSlug(nextFilter) }),
+    })
+
+  const clearFilters = () => setQuery(omit(router.query, ['tag', 'from', 'to']))
 
   useEffect(() => {
     setLinked(CHANGELOG_ENTRIES.find((entry) => entry.id === window.location.hash.slice(1)))
@@ -123,10 +127,17 @@ const ChangelogPage = (): ReactElement => {
             clickable
             aria-pressed={filter === tag}
             color={filter === tag ? 'primary' : 'default'}
-            onClick={() => setView(tag, 1)}
+            onClick={() => setFilter(tag)}
           />
         ))}
+        {(range.from || range.to) && (
+          <Button size="small" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        )}
       </Stack>
+
+      {entries.length === 0 && <Typography color="text.secondary">No entries for this period.</Typography>}
 
       {months.map(([released, monthEntries]) => (
         <Stack key={released} component="section" gap={2}>
@@ -139,17 +150,7 @@ const ChangelogPage = (): ReactElement => {
         </Stack>
       ))}
 
-      {entries.length > PAGE_SIZE && (
-        <Pagination
-          count={pageCount}
-          page={page}
-          onChange={(_, value) => {
-            setView(filter, value)
-            window.scrollTo({ top: 0 })
-          }}
-          sx={{ alignSelf: 'center' }}
-        />
-      )}
+      {shown < entries.length && <InfiniteScroll key={shown} onLoadMore={() => setRevealed(shown + BATCH_SIZE)} />}
     </Stack>
   )
 }

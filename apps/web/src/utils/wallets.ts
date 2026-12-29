@@ -16,8 +16,13 @@ const WALLETCONNECT = 'WalletConnect'
 const WC_LEDGER = 'Ledger Wallet'
 export const EIP_7702_DELEGATED_ACCOUNT_PREFIX = '0xef0100'
 
+// Nodes word this failure as "transaction type not supported: type 2 rejected, ..."
+const isUnsupportedTxTypeError = (err: Error): boolean => {
+  return /transaction type not supported/i.test(err?.message)
+}
+
 const isWCRejection = (err: Error): boolean => {
-  return /rejected/.test(err?.message)
+  return /rejected/.test(err?.message) && !isUnsupportedTxTypeError(err)
 }
 
 const isEthersRejection = (err: EthersError): boolean => {

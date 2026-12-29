@@ -11,6 +11,7 @@ import {
   EIP_7702_DELEGATED_ACCOUNT_PREFIX,
   isHashPackWallet,
   isWalletForChain,
+  isWalletRejection,
 } from '@/utils/wallets'
 import type { Chain } from '@safe-global/store/gateway/AUTO_GENERATED/chains'
 import { FEATURES } from '@safe-global/utils/utils/chains'
@@ -227,6 +228,27 @@ describe('wallets', () => {
 
       expect(result).toBe(false)
     })
+  })
+})
+
+describe('isWalletRejection', () => {
+  it.each([
+    ['an ethers rejection', Object.assign(new Error('user denied'), { code: 'ACTION_REJECTED' })],
+    ['a wallet rejection', new Error('User rejected the request.')],
+    ['a WalletConnect rejection', new Error('Transaction was rejected')],
+  ])('returns true for %s', (_name, error) => {
+    expect(isWalletRejection(error)).toBe(true)
+  })
+
+  it.each([
+    ['an unsupported transaction type', 'transaction type not supported: type 2 rejected, pool not yet in London'],
+    [
+      'an unsupported transaction type wrapped by a library',
+      'Missing or invalid parameters.\n\nDetails: transaction type not supported: type 2 rejected, pool not yet in London',
+    ],
+    ['an unrelated error', 'insufficient funds for gas * price + value'],
+  ])('returns false for %s', (_name, message) => {
+    expect(isWalletRejection(new Error(message))).toBe(false)
   })
 })
 

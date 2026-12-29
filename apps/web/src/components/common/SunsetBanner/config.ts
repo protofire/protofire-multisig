@@ -45,4 +45,14 @@ export const SUNSET_BANNERS = [
       '[Read more →](https://x.com/educhain_xyz/status/2105975593955144150)',
     deadline: '2026-12-23',
   },
+  {
+    id: 'cyber',
+    chainIds: ['7560'],
+    title: 'Cyber Support Sunsetting',
+    description:
+      'Cyber L2 shuts down on {date}. Safe on Cyber will be discontinued on that date. ' +
+      'Please withdraw or move your funds before then. ' +
+      '[Read the official announcement →](https://x.com/BuildOnCyber/status/2130500908547281374)',
+    deadline: '2027-01-11',
+  },
 ] satisfies SunsetBannerConfig[]

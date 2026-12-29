@@ -1,0 +1,35 @@
+.container {
+  --sponsor-name-color: #0b7043;
+  --sponsor-line-color: #a9d9c0;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+[data-theme='dark'] .container {
+  --sponsor-name-color: #5fdc9a;
+  --sponsor-line-color: #2f5f46;
+}
+
+.container::before,
+.container::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--sponsor-line-color);
+}
+
+.container .link,
+.container .link:hover {
+  color: var(--sponsor-name-color);
+}
+
+.container .link :global(.external-link-icon) {
+  width: 11px;
+  height: 11px;
+}
