@@ -8,6 +8,7 @@ import BeamerIcon from '@/public/images/sidebar/whats-new.svg'
 import HelpCenterIcon from '@/public/images/sidebar/help-center.svg'
 import { Divider, IconButton, ListItem, Stack, SvgIcon, Box, Link } from '@mui/material'
 import DebugToggle from '../DebugToggle'
+import SponsoredDivider from '../SponsoredDivider'
 import { IS_PRODUCTION } from '@/config/constants'
 import { AppRoutes } from '@/config/routes'
 import Track from '@/components/common/Track'
@@ -47,13 +48,15 @@ const SidebarFooter = (): ReactElement => {
     <>
       {!IS_PRODUCTION && (
         <>
+          <Divider flexItem sx={{ borderColor: 'background.main' }} />
+
           <ListItem disablePadding>
             <DebugToggle />
           </ListItem>
-
-          <Divider flexItem sx={{ borderColor: 'background.main' }} />
         </>
       )}
+      <SponsoredDivider />
+
       <MultisigMcpSidebarItem />
 
       <ListItem style={{ padding: 'var(--space-1)' }}>
