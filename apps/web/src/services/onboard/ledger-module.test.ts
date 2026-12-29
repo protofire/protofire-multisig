@@ -146,14 +146,18 @@ jest.mock('@/features/ledger', () => ({
 const SESSION_ID = 'session-123'
 let callOrder: string[]
 
-const buildProvider = async (chainId = '0x1', rootstockSupport = true): Promise<EIP1193Provider> => {
+const buildProvider = async (
+  chainId = '0x1',
+  rootstockSupport = true,
+  otherChainIds: string[] = [],
+): Promise<EIP1193Provider> => {
   const wallet = ledgerModule(rootstockSupport ? ['30', '31'] : [])(
     {} as Parameters<ReturnType<typeof ledgerModule>>[0],
   )
   if (!wallet || Array.isArray(wallet)) throw new Error('Expected a single wallet module')
 
   const helpers: GetInterfaceHelpers = {
-    chains: [{ id: chainId, rpcUrl: 'https://rpc.test', label: 'Test', token: 'ETH' }],
+    chains: [chainId, ...otherChainIds].map((id) => ({ id, rpcUrl: 'https://rpc.test', label: 'Test', token: 'ETH' })),
     appMetadata: null,
     EventEmitter,
   }
@@ -507,17 +511,155 @@ describe('ledgerModule transaction type', () => {
     expect(mockSignTransaction).not.toHaveBeenCalled()
   })
 
-  it('does not pin a type on non-Rootstock chains for a gasPrice-only transaction', async () => {
+  it('builds a legacy (type 0) transaction with gasPrice on Ethereum Classic', async () => {
+    await signWith('0x3d', { gasPrice: '0x3e9' })
+
+    expect(lastTransactionArgs()).toMatchObject({
+      type: 0,
+      gasPrice: 1001n,
+      maxFeePerGas: null,
+      maxPriorityFeePerGas: null,
+    })
+  })
+
+  it('drops the EIP-1559 fee caps on Ethereum Classic', async () => {
+    await signWith('0x3d', { gasPrice: '0x3e9', maxFeePerGas: '0x10', maxPriorityFeePerGas: '0x1' })
+
+    expect(lastTransactionArgs()).toMatchObject({
+      type: 0,
+      gasPrice: 1001n,
+      maxFeePerGas: null,
+      maxPriorityFeePerGas: null,
+    })
+  })
+
+  it('throws on Ethereum Classic when gasPrice is missing', async () => {
+    await expect(signWith('0x3d', {})).rejects.toThrow('Ethereum Classic legacy transactions require a gas price')
+
+    expect(mockTransactionFrom).not.toHaveBeenCalled()
+    expect(mockSignTransaction).not.toHaveBeenCalled()
+  })
+
+  it('does not pin a type on other chains for a gasPrice-only transaction', async () => {
     await signWith('0x1', { gasPrice: '0x3e9' })
 
     expect(lastTransactionArgs()).not.toHaveProperty('type')
     expect(lastTransactionArgs()).toMatchObject({ gasPrice: 1001n, maxFeePerGas: null, maxPriorityFeePerGas: null })
   })
 
-  it('does not require gasPrice on non-Rootstock chains', async () => {
+  it('does not require gasPrice on other chains', async () => {
     await signWith('0x1', {})
 
     expect(lastTransactionArgs()).not.toHaveProperty('type')
     expect(mockSignTransaction).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ledgerModule Ethereum Classic', () => {
+  const ETC_PATH = "44'/61'/0'/0"
+  const ETC_ACCOUNT = { derivationPath: "44'/61'/0'/0/0", address: '0xACC', balance: { asset: 'ETH', value: {} } }
+  const typedData = JSON.stringify({ types: {}, domain: {}, primaryType: 'X', message: {} })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockAccountSelect.mockResolvedValue([DEFAULT_ACCOUNT])
+    mockGetAddress.mockReturnValue(completed({ address: '0xRAW' }))
+    mockDisableDeviceSessionRefresher.mockImplementation(() => () => {})
+    mockSignTypedData.mockImplementation(() => completed({ r: '0x1', s: '0x2', v: 27 }))
+    mockSignTransaction.mockImplementation(() => completed({ r: '0x1', s: '0x2', v: 27 }))
+    mockSignMessage.mockImplementation(() => completed({ r: '0x1', s: '0x2', v: 27 }))
+  })
+
+  const selectBasePathValues = async (chainId: string): Promise<Array<string>> => {
+    const provider = await buildProvider(chainId, false)
+    await connectAccount(provider)
+    return getAccountSelectArgs().basePaths.map((basePath) => basePath.value)
+  }
+
+  it('offers the Ethereum Classic base path when Ethereum Classic is configured', async () => {
+    expect(await selectBasePathValues('0x3d')).toEqual([...BASE_PATHS_ETHEREUM, ETC_PATH])
+  })
+
+  it('does not offer the Ethereum Classic base path when Ethereum Classic is not configured', async () => {
+    expect(await selectBasePathValues('0x1')).toEqual(BASE_PATHS_ETHEREUM)
+  })
+
+  it('offers Rootstock and Ethereum Classic base paths together', async () => {
+    const provider = await buildProvider('0x3d')
+    await connectAccount(provider)
+
+    expect(getAccountSelectArgs().basePaths.map((basePath) => basePath.value)).toEqual([
+      ...BASE_PATHS_ETHEREUM,
+      RSK_MAINNET_PATH,
+      RSK_TESTNET_PATH,
+      ETC_PATH,
+    ])
+  })
+
+  it('scans the Ethereum Classic base path by index without opening the Ethereum app', async () => {
+    const provider = await buildProvider('0x3d', false)
+    await connectAccount(provider)
+    const accounts = await getAccountSelectArgs().scanAccounts({
+      chainId: '0x3d',
+      derivationPath: ETC_PATH,
+      asset: { label: 'ETH' },
+    })
+
+    expect(mockGetAddress.mock.calls[0]).toEqual(["44'/61'/0'/0/0", { checkOnDevice: false, skipOpenApp: true }])
+    expect(mockGetAddress.mock.calls[1][0]).toBe("44'/61'/0'/0/1")
+    expect(mockGetRskAddress).not.toHaveBeenCalled()
+    expect(accounts.length).toBeGreaterThan(1)
+  })
+
+  it('passes skipOpenApp to every signer call for an Ethereum Classic account', async () => {
+    mockAccountSelect.mockResolvedValue([ETC_ACCOUNT])
+    const provider = await buildProvider('0x3d', false)
+    await connectAccount(provider)
+
+    await provider.request({ method: 'eth_signTypedData', params: ['0xACC', typedData] })
+    await provider.request({ method: 'eth_sign', params: ['0xACC', '0xdeadbeef'] })
+    await provider.request({
+      method: 'eth_signTransaction',
+      params: [{ to: '0xTO', value: '0x1', gas: '0x5208', nonce: '0x1', data: '0x', gasPrice: '0x3e9' }],
+    })
+
+    expect(mockSignTypedData.mock.calls[0][2]).toEqual({ skipOpenApp: true })
+    expect(mockSignMessage.mock.calls[0][2]).toEqual({ skipOpenApp: true })
+    expect(mockSignTransaction.mock.calls[0][2]).toEqual({ skipOpenApp: true })
+  })
+
+  it('offers the Ethereum Classic base path on other networks when Ethereum Classic is configured', async () => {
+    const provider = await buildProvider('0x2611', false, ['0x3d'])
+    await connectAccount(provider)
+
+    expect(getAccountSelectArgs().basePaths.map((basePath) => basePath.value)).toEqual([
+      ...BASE_PATHS_ETHEREUM,
+      ETC_PATH,
+    ])
+  })
+
+  it('derives the Ethereum Classic path with the Ethereum app on other networks', async () => {
+    const provider = await buildProvider('0x2611', false, ['0x3d'])
+    await connectAccount(provider)
+    await getAccountSelectArgs().scanAccounts({ chainId: '0x2611', derivationPath: ETC_PATH, asset: { label: 'ETH' } })
+
+    expect(mockGetAddress.mock.calls[0]).toEqual(["44'/61'/0'/0/0", { checkOnDevice: false }])
+  })
+
+  it('signs with the Ethereum app for an Ethereum Classic account on other networks', async () => {
+    mockAccountSelect.mockResolvedValue([ETC_ACCOUNT])
+    const provider = await buildProvider('0x2611', false, ['0x3d'])
+    await connectAccount(provider)
+
+    await provider.request({ method: 'eth_signTypedData', params: ['0xACC', typedData] })
+    await provider.request({ method: 'eth_sign', params: ['0xACC', '0xdeadbeef'] })
+    await provider.request({
+      method: 'eth_signTransaction',
+      params: [{ to: '0xTO', value: '0x1', gas: '0x5208', nonce: '0x1', data: '0x', gasPrice: '0x3e9' }],
+    })
+
+    expect(mockSignTypedData.mock.calls[0]).toHaveLength(2)
+    expect(mockSignMessage.mock.calls[0]).toHaveLength(2)
+    expect(mockSignTransaction.mock.calls[0]).toHaveLength(2)
   })
 })
